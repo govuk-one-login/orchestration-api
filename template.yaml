@@ -122,6 +122,15 @@ Conditions:
       !Equals [build, !Ref Environment],
       !Equals [staging, !Ref Environment],
     ]
+  UseNewSigningKeysV3:
+    !And [
+      !Condition PublishNextExternalTokenSigningKeysV3,
+      !Or [
+        !Equals [dev, !Ref Environment],
+        !Equals [build, !Ref Environment],
+        !Equals [staging, !Ref Environment],
+      ],
+    ]
 
 Mappings:
   EnvironmentConfiguration:
@@ -1877,6 +1886,10 @@ Resources:
             - PublishNextExternalTokenSigningKeysV3
             - !Ref OrchExternalTokenEcSigningKmsKeyAliasV3
             - !Ref AWS::NoValue
+          USE_NEW_TOKEN_SIGNING_KEYS_V3: !If
+            - UseNewSigningKeysV3
+            - true
+            - false
       Policies:
         - !Ref IdTokenKmsAccessPolicy
         - !Ref BackChannelLogoutQueueConsumePolicy
@@ -2271,6 +2284,10 @@ Resources:
             - PublishNextExternalTokenSigningKeysV3
             - !Ref OrchExternalTokenRsaSigningKmsKeyAliasV3
             - !Ref AWS::NoValue
+          USE_NEW_TOKEN_SIGNING_KEYS_V3: !If
+            - UseNewSigningKeysV3
+            - true
+            - false
           OIDC_API_BASE_URL: !Sub
             - https://oidc.${ServiceDomain}/
             - ServiceDomain:
