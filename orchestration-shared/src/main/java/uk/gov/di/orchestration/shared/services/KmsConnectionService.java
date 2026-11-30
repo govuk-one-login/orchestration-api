@@ -22,13 +22,15 @@ public class KmsConnectionService {
         this(
                 configurationService.getLocalstackEndpointUri(),
                 configurationService.getAwsRegion(),
-                configurationService.getNextExternalTokenSigningKeyAliasV2());
+                configurationService.getNextExternalTokenSigningKeyAliasV2(),
+                configurationService.getNextExternalTokenSigningKeyAliasV3());
     }
 
     public KmsConnectionService(
             Optional<String> localstackEndpointUri,
             String awsRegion,
-            String newTokenSigningKeyIdV2) {
+            String newTokenSigningKeyIdV2,
+            String newTokenSigningKeyIdV3) {
         if (localstackEndpointUri.isPresent()) {
             LOG.info("Localstack endpoint URI is present: {}", localstackEndpointUri.get());
             this.kmsClient =
@@ -46,6 +48,9 @@ public class KmsConnectionService {
         }
         if (newTokenSigningKeyIdV2 != null) {
             warmUp(newTokenSigningKeyIdV2);
+        }
+        if (newTokenSigningKeyIdV3 != null) {
+            warmUp(newTokenSigningKeyIdV3);
         }
     }
 

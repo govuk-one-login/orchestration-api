@@ -23,13 +23,16 @@ public class KmsKeyExtension extends BaseAwsResourceExtension implements BeforeA
     protected KmsClient kms;
     protected final String keyAliasSuffix;
     protected final String newKeyAliasSuffixV2;
+    protected final String newKeyAliasSuffixV3;
 
     private String keyAlias;
     private String newKeyAliasV2;
+    private String newKeyAliasV3;
     private final KeyUsageType keyUsageType;
 
     private String keyId;
     private String newKeyIdV2;
+    private String newKeyIdV3;
 
     public KmsKeyExtension(String keyAliasSuffix) {
         this(keyAliasSuffix, SIGN_VERIFY);
@@ -38,6 +41,7 @@ public class KmsKeyExtension extends BaseAwsResourceExtension implements BeforeA
     public KmsKeyExtension(String keyAliasSuffix, KeyUsageType keyUsageType) {
         this.keyAliasSuffix = keyAliasSuffix;
         this.newKeyAliasSuffixV2 = "new-" + keyAliasSuffix + "-v2";
+        this.newKeyAliasSuffixV3 = "new-" + keyAliasSuffix + "-v3";
         this.keyUsageType = keyUsageType;
     }
 
@@ -62,6 +66,12 @@ public class KmsKeyExtension extends BaseAwsResourceExtension implements BeforeA
                         context.getTestClass().map(Class::getSimpleName).orElse("unknown"),
                         newKeyAliasSuffixV2);
 
+        newKeyAliasV3 =
+                format(
+                        "alias/{0}-{1}",
+                        context.getTestClass().map(Class::getSimpleName).orElse("unknown"),
+                        newKeyAliasSuffixV3);
+
         if (!keyExists(keyAlias)) {
             if (keyUsageType.equals(ENCRYPT_DECRYPT)) {
                 createEncryptionKey();
@@ -74,6 +84,7 @@ public class KmsKeyExtension extends BaseAwsResourceExtension implements BeforeA
     protected void createTokenSigningKeys() {
         keyId = createTokenSigningKey(keyAlias);
         newKeyIdV2 = createTokenSigningKey(newKeyAliasV2);
+        newKeyIdV3 = createTokenSigningKey(newKeyAliasV3);
     }
 
     // https://github.com/aws/aws-sdk/issues/125
@@ -135,11 +146,19 @@ public class KmsKeyExtension extends BaseAwsResourceExtension implements BeforeA
         return newKeyAliasV2;
     }
 
+    public String getNewKeyAliasV3() {
+        return newKeyAliasV3;
+    }
+
     public String getKeyId() {
         return keyId;
     }
 
     public String getNewKeyIdV2() {
         return newKeyIdV2;
+    }
+
+    public String getNewKeyIdV3() {
+        return newKeyIdV3;
     }
 }
