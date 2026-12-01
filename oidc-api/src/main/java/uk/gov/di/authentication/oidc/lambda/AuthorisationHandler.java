@@ -25,6 +25,7 @@ import org.bouncycastle.jcajce.provider.digest.SHA256;
 import org.bouncycastle.util.encoders.Hex;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import software.amazon.awssdk.core.warmup.SdkWarmUp;
 import uk.gov.di.authentication.app.domain.DocAppAuditableEvent;
 import uk.gov.di.authentication.oidc.domain.OidcAuditableEvent;
 import uk.gov.di.authentication.oidc.entity.AuthRequestError;
@@ -219,6 +220,9 @@ public class AuthorisationHandler
         var slidingWindowAlgorithm = new SlidingWindowAlgorithm(configurationService);
         this.rateLimitService =
                 new RateLimitService(slidingWindowAlgorithm, cloudwatchMetricService);
+        if (configurationService.useSnapstartSdkPriming()) {
+            SdkWarmUp.warmUp();
+        }
     }
 
     public AuthorisationHandler() {

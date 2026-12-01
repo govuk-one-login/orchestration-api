@@ -21,6 +21,7 @@ import com.nimbusds.openid.connect.sdk.OIDCTokenResponse;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.ThreadContext;
+import software.amazon.awssdk.core.warmup.SdkWarmUp;
 import uk.gov.di.orchestration.audit.TxmaAuditUser;
 import uk.gov.di.orchestration.shared.api.OidcAPI;
 import uk.gov.di.orchestration.shared.entity.AuthCodeExchangeData;
@@ -139,6 +140,9 @@ public class TokenHandler
                         new ClientSignatureValidationService(configurationService));
         this.metrics = new Metrics(configurationService);
         this.auditService = new AuditService(configurationService);
+        if (configurationService.useSnapstartSdkPriming()) {
+            SdkWarmUp.warmUp();
+        }
     }
 
     public TokenHandler() {

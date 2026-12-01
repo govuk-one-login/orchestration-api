@@ -10,6 +10,7 @@ import com.nimbusds.jwt.JWTClaimsSet;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.ThreadContext;
+import software.amazon.awssdk.core.warmup.SdkWarmUp;
 import uk.gov.di.authentication.oidc.services.HttpRequestService;
 import uk.gov.di.orchestration.shared.api.OidcAPI;
 import uk.gov.di.orchestration.shared.entity.BackChannelLogoutMessage;
@@ -58,6 +59,9 @@ public class BackChannelLogoutRequestHandler implements RequestHandler<SQSEvent,
                         new OrchRefreshTokenService(configurationService),
                         oidcApi);
         this.clock = new NowClock(Clock.systemUTC());
+        if (configurationService.useSnapstartSdkPriming()) {
+            SdkWarmUp.warmUp();
+        }
     }
 
     public BackChannelLogoutRequestHandler(
