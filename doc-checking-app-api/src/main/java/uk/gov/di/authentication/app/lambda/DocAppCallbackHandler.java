@@ -14,6 +14,7 @@ import com.nimbusds.openid.connect.sdk.AuthenticationSuccessResponse;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.ThreadContext;
+import software.amazon.awssdk.core.warmup.SdkWarmUp;
 import uk.gov.di.authentication.app.domain.DocAppAuditableEvent;
 import uk.gov.di.authentication.app.exception.DocAppCallbackException;
 import uk.gov.di.authentication.app.services.DocAppCriService;
@@ -133,6 +134,9 @@ public class DocAppCallbackHandler
                 new CrossBrowserOrchestrationService(configurationService);
         this.authFrontend = new AuthFrontend(configurationService);
         this.orchSessionService = new OrchSessionService(configurationService);
+        if (configurationService.useSnapstartSdkPriming()) {
+            SdkWarmUp.warmUp();
+        }
     }
 
     @Override

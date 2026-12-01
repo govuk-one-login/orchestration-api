@@ -489,4 +489,8 @@ public class ConfigurationService implements BaseLambdaConfiguration, AuditPubli
     public String getNotifyTemplateId(String templateName) {
         return System.getenv(templateName);
     }
+
+    public boolean useSnapstartSdkPriming() {
+        return getFlagOrFalse("USE_SNAPSTART_SDK_PRIMING");
+    }
 }

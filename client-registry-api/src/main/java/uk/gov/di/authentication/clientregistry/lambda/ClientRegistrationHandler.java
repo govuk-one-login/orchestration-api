@@ -9,6 +9,7 @@ import com.nimbusds.oauth2.sdk.auth.ClientAuthenticationMethod;
 import org.apache.commons.validator.routines.UrlValidator;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import software.amazon.awssdk.core.warmup.SdkWarmUp;
 import uk.gov.di.authentication.clientregistry.entity.ClientRegistrationRequest;
 import uk.gov.di.authentication.clientregistry.entity.ClientRegistrationResponse;
 import uk.gov.di.authentication.clientregistry.services.ClientConfigValidationService;
@@ -53,6 +54,9 @@ public class ClientRegistrationHandler
         this.clientService = new DynamoClientService(configurationService);
         this.validationService = new ClientConfigValidationService();
         this.auditService = new AuditService(configurationService);
+        if (configurationService.useSnapstartSdkPriming()) {
+            SdkWarmUp.warmUp();
+        }
     }
 
     public ClientRegistrationHandler() {

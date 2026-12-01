@@ -15,6 +15,7 @@ import com.nimbusds.openid.connect.sdk.claims.UserInfo;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.ThreadContext;
+import software.amazon.awssdk.core.warmup.SdkWarmUp;
 import uk.gov.di.authentication.ipv.domain.IPVAuditableEvent;
 import uk.gov.di.authentication.ipv.entity.IPVCallbackNoSessionException;
 import uk.gov.di.authentication.ipv.entity.IdentityProgressStatus;
@@ -153,6 +154,9 @@ public class IPVCallbackHandler
         this.ipvCallbackHelper = new IPVCallbackHelper(configurationService);
         this.frontend = new AuthFrontend(configurationService);
         this.identityProgressService = new IdentityProgressService(configurationService);
+        if (configurationService.useSnapstartSdkPriming()) {
+            SdkWarmUp.warmUp();
+        }
     }
 
     @Override

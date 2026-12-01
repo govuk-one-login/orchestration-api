@@ -7,6 +7,7 @@ import com.amazonaws.services.lambda.runtime.events.APIGatewayProxyResponseEvent
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.ThreadContext;
+import software.amazon.awssdk.core.warmup.SdkWarmUp;
 import uk.gov.di.authentication.oidc.entity.LogoutRequest;
 import uk.gov.di.orchestration.shared.helpers.CookieHelper;
 import uk.gov.di.orchestration.shared.helpers.PersistentIdHelper;
@@ -55,6 +56,9 @@ public class LogoutHandler
                         configurationService);
         this.logoutService = new LogoutService(configurationService);
         this.orchSessionService = new OrchSessionService(configurationService);
+        if (configurationService.useSnapstartSdkPriming()) {
+            SdkWarmUp.warmUp();
+        }
     }
 
     public LogoutHandler(

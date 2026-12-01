@@ -8,6 +8,7 @@ import com.nimbusds.jose.jwk.JWK;
 import com.nimbusds.jose.jwk.JWKSet;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import software.amazon.awssdk.core.warmup.SdkWarmUp;
 import uk.gov.di.orchestration.shared.services.ConfigurationService;
 import uk.gov.di.orchestration.shared.services.KmsConnectionService;
 import uk.gov.di.orchestration.shared.services.SigningJwkCacheService;
@@ -39,6 +40,9 @@ public class AuthJwksHandler
         this.signingJwkCacheService =
                 new SigningJwkCacheService(
                         configurationService, new KmsConnectionService(configurationService));
+        if (configurationService.useSnapstartSdkPriming()) {
+            SdkWarmUp.warmUp();
+        }
     }
 
     public AuthJwksHandler() {

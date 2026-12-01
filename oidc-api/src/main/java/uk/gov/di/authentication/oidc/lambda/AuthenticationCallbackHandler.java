@@ -20,6 +20,7 @@ import org.apache.logging.log4j.ThreadContext;
 import org.bouncycastle.jcajce.provider.digest.SHA256;
 import org.bouncycastle.util.encoders.Hex;
 import org.jetbrains.annotations.NotNull;
+import software.amazon.awssdk.core.warmup.SdkWarmUp;
 import uk.gov.di.authentication.ipv.services.IPVAuthorisationService;
 import uk.gov.di.authentication.ipv.services.InitiateIPVAuthorisationService;
 import uk.gov.di.authentication.oidc.domain.OidcAuditableEvent;
@@ -189,6 +190,9 @@ public class AuthenticationCallbackHandler
                         metrics,
                         new NowHelper.NowClock(Clock.systemUTC()));
         this.secureRandom = new SecureRandom();
+        if (configurationService.useSnapstartSdkPriming()) {
+            SdkWarmUp.warmUp();
+        }
     }
 
     public AuthenticationCallbackHandler(

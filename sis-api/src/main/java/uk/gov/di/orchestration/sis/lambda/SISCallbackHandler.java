@@ -15,6 +15,7 @@ import com.nimbusds.openid.connect.sdk.claims.UserInfo;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.ThreadContext;
+import software.amazon.awssdk.core.warmup.SdkWarmUp;
 import uk.gov.di.authentication.ipv.services.IPVAuthorisationService;
 import uk.gov.di.authentication.ipv.services.InitiateIPVAuthorisationService;
 import uk.gov.di.orchestration.audit.AuditContext;
@@ -116,6 +117,9 @@ public class SISCallbackHandler
                                 new OidcAPI(configurationService))),
                 new IdentitySPOTService(configurationService),
                 new Metrics(configurationService));
+        if (configurationService.useSnapstartSdkPriming()) {
+            SdkWarmUp.warmUp();
+        }
     }
 
     public SISCallbackHandler(
