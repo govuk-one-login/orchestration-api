@@ -108,7 +108,8 @@ Conditions:
       !Equals [integration, !Ref Environment],
       !Equals [production, !Ref Environment],
     ]
-  SisEnabled: !Equals [dev, !Ref Environment]
+  SisEnabled:
+    !Or [!Equals [dev, !Ref Environment], !Equals [build, !Ref Environment]]
   UseSnapStartSdkPriming:
     !Or [
       !Equals [dev, !Ref Environment],
