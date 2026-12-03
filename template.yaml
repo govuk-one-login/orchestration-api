@@ -6403,7 +6403,7 @@ Resources:
         !FindInMap [EnvironmentConfiguration, !Ref Environment, oidcDomainName]
       DomainNameConfigurations:
         - CertificateArn: "{{resolve:ssm:/deploy/hosted-zone/oidc/certificate-Arn}}"
-          SecurityPolicy: TLS_1_2
+          SecurityPolicy: SecurityPolicy_TLS13_1_3_2025_09
 
   OrchestrationOidcApiBasePathMapping:
     Type: AWS::ApiGateway::BasePathMapping
