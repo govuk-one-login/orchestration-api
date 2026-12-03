@@ -8,6 +8,8 @@ import com.nimbusds.jose.jwk.JWK;
 import com.nimbusds.jose.jwk.JWKSet;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.crac.Core;
+import org.crac.Resource;
 import software.amazon.awssdk.core.warmup.SdkWarmUp;
 import uk.gov.di.orchestration.shared.services.ConfigurationService;
 import uk.gov.di.orchestration.shared.services.KmsConnectionService;
@@ -22,7 +24,8 @@ import static uk.gov.di.orchestration.shared.helpers.LogLineHelper.attachIpAddre
 import static uk.gov.di.orchestration.shared.helpers.LogLineHelper.attachTraceId;
 
 public class IpvJwksHandler
-        implements RequestHandler<APIGatewayProxyRequestEvent, APIGatewayProxyResponseEvent> {
+        implements RequestHandler<APIGatewayProxyRequestEvent, APIGatewayProxyResponseEvent>,
+                Resource {
 
     private final SigningJwkCacheService signingJwkCacheService;
     private static final Logger LOG = LogManager.getLogger(IpvJwksHandler.class);
@@ -42,14 +45,33 @@ public class IpvJwksHandler
 
     public IpvJwksHandler() {
         this(ConfigurationService.getInstance());
+        Core.getGlobalContext().register(this);
     }
+
+    @Override
+    public void beforeCheckpoint(org.crac.Context<? extends Resource> context) throws Exception {
+        LOG.info("Executing before checkpoint");
+        this.generateIpvJwksResponse();
+        // Empty key cache, so we can force the key to be re-fetched everytime
+        // the SnapStart image is restored. This allows us to fetch the key
+        // on every restore, but continue to cache it for the duration that
+        // the same lambda exists.
+        this.signingJwkCacheService.emptyCache();
+    }
+
+    @Override
+    public void afterRestore(org.crac.Context<? extends Resource> context) throws Exception {}
 
     @Override
     public APIGatewayProxyResponseEvent handleRequest(
             APIGatewayProxyRequestEvent input, Context context) {
+        attachIpAddressAndUserAgentToLogs(input);
+        attachTraceId();
+        return generateIpvJwksResponse();
+    }
+
+    public APIGatewayProxyResponseEvent generateIpvJwksResponse() {
         try {
-            attachIpAddressAndUserAgentToLogs(input);
-            attachTraceId();
             LOG.info("IpvJwks request received");
 
             List<JWK> signingKeys = new ArrayList<>();
