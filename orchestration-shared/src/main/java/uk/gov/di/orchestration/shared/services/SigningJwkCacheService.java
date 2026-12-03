@@ -104,14 +104,7 @@ public class SigningJwkCacheService {
     }
 
     JWK getPublicJWKWithKeyId(String keyId) {
-        var jwk = KEY_CACHE.computeIfAbsent(keyId, this::createJwk);
-
-        try {
-            return JWK.parse(jwk.toString());
-        } catch (java.text.ParseException e) {
-            LOG.error("Error parsing the public key to JWK", e);
-            throw new RuntimeException(e);
-        }
+        return KEY_CACHE.computeIfAbsent(keyId, this::createJwk);
     }
 
     private JWK createJwk(String keyId) {
