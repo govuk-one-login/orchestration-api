@@ -225,6 +225,11 @@ public class IntegrationTest {
         }
 
         @Override
+        public String getNextExternalTokenSigningKeyAliasV3() {
+            return externalTokenSigner.getNewKeyAliasV3();
+        }
+
+        @Override
         public String getStorageTokenSigningKeyAlias() {
             return storageTokenSigner.getKeyAlias();
         }
