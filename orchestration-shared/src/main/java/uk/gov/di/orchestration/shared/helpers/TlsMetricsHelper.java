@@ -58,9 +58,11 @@ public class TlsMetricsHelper {
         }
 
         var dimensions = new HashMap<>(additionalDimensions);
+        LOG.info(tlsDetailsOpt.get());
 
         dimensions.put(TLS_VERSION.name(), tlsDetailsOpt.get().tlsVersion());
         dimensions.put(CIPHER_SUITE.name(), tlsDetailsOpt.get().cipherSuite());
+        LOG.info(dimensions);
 
         try {
             metrics.increment(TLS_DETAILS.name(), dimensions);
