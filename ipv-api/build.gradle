@@ -15,7 +15,8 @@ dependencies {
             libs.awsSsm,
             libs.awsSns,
             libs.awsKms,
-            libs.bundles.awsDynamoDb
+            libs.bundles.awsDynamoDb,
+            libs.crac
 
     implementation libs.gson,
             libs.bundles.nimbus
