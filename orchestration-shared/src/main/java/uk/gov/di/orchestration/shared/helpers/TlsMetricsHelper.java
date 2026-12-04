@@ -36,8 +36,10 @@ public class TlsMetricsHelper {
         }
 
         try {
+            LOG.info(headerValue.get());
             var parsedValue =
                     objectMapper.readValue(headerValue.get(), CloudfrontViewerTlsDetails.class);
+            LOG.info(parsedValue);
             return Optional.of(parsedValue);
         } catch (Exception e) {
             LOG.warn(
