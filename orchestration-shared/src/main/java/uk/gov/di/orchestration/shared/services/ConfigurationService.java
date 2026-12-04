@@ -425,6 +425,10 @@ public class ConfigurationService implements BaseLambdaConfiguration, AuditPubli
         return getFlagOrFalse("PUBLISH_NEXT_EXTERNAL_TOKEN_SIGNING_KEYS_V3");
     }
 
+    public boolean isUseNewTokenSigningKeysEnabledV3() {
+        return getFlagOrFalse("USE_NEW_TOKEN_SIGNING_KEYS_V3");
+    }
+
     public boolean isRsaSigningAvailable() {
         return List.of("dev", "build", "staging", "integration", "production")
                 .contains(getEnvironment());

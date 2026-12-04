@@ -375,8 +375,12 @@ public class TokenService {
             JWTClaimsSet claimsSet, Optional<String> type, JWSAlgorithm algorithm) {
         String alias =
                 algorithm == JWSAlgorithm.ES256
-                        ? configService.getNextExternalTokenSigningKeyAliasV2()
-                        : configService.getNextExternalTokenSigningKeyRsaAliasV2();
+                        ? configService.isUseNewTokenSigningKeysEnabledV3()
+                                ? configService.getNextExternalTokenSigningKeyAliasV3()
+                                : configService.getNextExternalTokenSigningKeyAliasV2()
+                        : configService.isUseNewTokenSigningKeysEnabledV3()
+                                ? configService.getNextExternalTokenSigningKeyRsaAliasV3()
+                                : configService.getNextExternalTokenSigningKeyRsaAliasV2();
         return generateSignedJWT(claimsSet, type, algorithm, alias);
     }
 

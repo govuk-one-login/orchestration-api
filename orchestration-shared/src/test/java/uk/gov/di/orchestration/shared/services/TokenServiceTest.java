@@ -526,14 +526,22 @@ class TokenServiceTest {
 
         private final String NEW_V2_KEY_ALIAS = "alias/new-signing-key-v2";
         private final String NEW_V2_KEY_ALIAS_RSA = "alias/new-signing-key-rsa-v2";
+        private final String NEW_V3_KEY_ALIAS = "alias/new-signing-key-v3";
+        private final String NEW_V3_KEY_ALIAS_RSA = "alias/new-signing-key-rsa-v3";
 
         private final String MOCK_NEW_V2_EC_KEY_ID = "i4rwnl-SLuhPjdtP1GJyKXZRDG00znaRld8s-h6Fn2i";
         private final String MOCK_NEW_V2_RSA_KEY_ID = "LA9hmMyeZ2h4oOZcoWpReQKHGp0PwfyzuKCc08cdjYh";
+        private final String MOCK_NEW_V3_EC_KEY_ID = "i4rwnl-SLuhPjdtP1GJyKXZRDG00znaRld8s-h6Fnv3";
+        private final String MOCK_NEW_V3_RSA_KEY_ID = "LA9hmMyeZ2h4oOZcoWpReQKHGp0PwfyzuKCc08cdjv3";
 
         private final String EXPECTED_OPAQUE_NEW_V2_EC_KEY_ID =
                 hashSha256String(MOCK_NEW_V2_EC_KEY_ID);
         private final String EXPECTED_OPAQUE_NEW_V2_RSA_KEY_ID =
                 hashSha256String(MOCK_NEW_V2_RSA_KEY_ID);
+        private final String EXPECTED_OPAQUE_NEW_V3_EC_KEY_ID =
+                hashSha256String(MOCK_NEW_V3_EC_KEY_ID);
+        private final String EXPECTED_OPAQUE_NEW_V3_RSA_KEY_ID =
+                hashSha256String(MOCK_NEW_V3_RSA_KEY_ID);
 
         private final String MOCK_SIGNATURE =
                 "f1pIGJZixTCGckjMnnAJM7efIPCJF177FqsenqflVXRQPa-FE-5viRrgPXdTjlDShFOwOQEfF6c8IlBixzorPA";
@@ -547,6 +555,10 @@ class TokenServiceTest {
                     .thenReturn(NEW_V2_KEY_ALIAS);
             when(configurationService.getNextExternalTokenSigningKeyRsaAliasV2())
                     .thenReturn(NEW_V2_KEY_ALIAS_RSA);
+            when(configurationService.getNextExternalTokenSigningKeyAliasV3())
+                    .thenReturn(NEW_V3_KEY_ALIAS);
+            when(configurationService.getNextExternalTokenSigningKeyRsaAliasV3())
+                    .thenReturn(NEW_V3_KEY_ALIAS_RSA);
 
             when(kmsConnectionService.getPublicKey(
                             GetPublicKeyRequest.builder().keyId(NEW_V2_KEY_ALIAS).build()))
@@ -558,13 +570,13 @@ class TokenServiceTest {
                             GetPublicKeyResponse.builder().keyId(MOCK_NEW_V2_RSA_KEY_ID).build());
 
             when(kmsConnectionService.getPublicKey(
-                            GetPublicKeyRequest.builder().keyId(NEW_V2_KEY_ALIAS).build()))
+                            GetPublicKeyRequest.builder().keyId(NEW_V3_KEY_ALIAS).build()))
                     .thenReturn(
-                            GetPublicKeyResponse.builder().keyId(MOCK_NEW_V2_EC_KEY_ID).build());
+                            GetPublicKeyResponse.builder().keyId(MOCK_NEW_V3_EC_KEY_ID).build());
             when(kmsConnectionService.getPublicKey(
-                            GetPublicKeyRequest.builder().keyId(NEW_V2_KEY_ALIAS_RSA).build()))
+                            GetPublicKeyRequest.builder().keyId(NEW_V3_KEY_ALIAS_RSA).build()))
                     .thenReturn(
-                            GetPublicKeyResponse.builder().keyId(MOCK_NEW_V2_RSA_KEY_ID).build());
+                            GetPublicKeyResponse.builder().keyId(MOCK_NEW_V3_RSA_KEY_ID).build());
 
             mockSignResponseEc =
                     SignResponse.builder()
@@ -583,7 +595,8 @@ class TokenServiceTest {
         }
 
         @Test
-        void itShouldUseTheNewV2KeyToCreateATokenWhenFeatureFlagEnabled() {
+        void itShouldUseTheNewV2KeyToCreateATokenWhenFeatureFlagDisabled() {
+            when(configurationService.isUseNewTokenSigningKeysEnabledV3()).thenReturn(false);
             when(kmsConnectionService.sign(any(SignRequest.class))).thenReturn(mockSignResponseEc);
 
             var testClaimsSet =
@@ -603,7 +616,8 @@ class TokenServiceTest {
         }
 
         @Test
-        void itShouldUseTheNewV2RsaKeyToCreateATokenWhenFeatureFlagEnabled() {
+        void itShouldUseTheNewV2RsaKeyToCreateATokenWhenFeatureFlagDisabled() {
+            when(configurationService.isUseNewTokenSigningKeysEnabledV3()).thenReturn(false);
             when(kmsConnectionService.sign(any(SignRequest.class))).thenReturn(mockSignResponseRsa);
 
             var testClaimsSet =
@@ -621,6 +635,49 @@ class TokenServiceTest {
             assertThat(signedToken.getHeader().getAlgorithm(), equalTo(JWSAlgorithm.RS256));
             assertThat(
                     signedToken.getHeader().getKeyID(), equalTo(EXPECTED_OPAQUE_NEW_V2_RSA_KEY_ID));
+        }
+
+        @Test
+        void itShouldUseTheNewV3KeyToCreateATokenWhenFeatureFlagEnabled() {
+            when(configurationService.isUseNewTokenSigningKeysEnabledV3()).thenReturn(true);
+            when(kmsConnectionService.sign(any(SignRequest.class))).thenReturn(mockSignResponseEc);
+
+            var testClaimsSet =
+                    new JWTClaimsSet.Builder()
+                            .claim("sub", FIXED_INTERNAL_PAIRWISE_SUBJECT)
+                            .build();
+
+            var signedToken =
+                    tokenService.generateSignedJwtUsingExternalKey(
+                            testClaimsSet, Optional.empty(), JWSAlgorithm.ES256);
+
+            verify(kmsConnectionService)
+                    .getPublicKey(GetPublicKeyRequest.builder().keyId(NEW_V3_KEY_ALIAS).build());
+            assertThat(signedToken.getHeader().getAlgorithm(), equalTo(JWSAlgorithm.ES256));
+            assertThat(
+                    signedToken.getHeader().getKeyID(), equalTo(EXPECTED_OPAQUE_NEW_V3_EC_KEY_ID));
+        }
+
+        @Test
+        void itShouldUseTheNewV3RsaKeyToCreateATokenWhenFeatureFlagEnabled() {
+            when(configurationService.isUseNewTokenSigningKeysEnabledV3()).thenReturn(true);
+            when(kmsConnectionService.sign(any(SignRequest.class))).thenReturn(mockSignResponseRsa);
+
+            var testClaimsSet =
+                    new JWTClaimsSet.Builder()
+                            .claim("sub", FIXED_INTERNAL_PAIRWISE_SUBJECT)
+                            .build();
+
+            var signedToken =
+                    tokenService.generateSignedJwtUsingExternalKey(
+                            testClaimsSet, Optional.empty(), JWSAlgorithm.RS256);
+
+            verify(kmsConnectionService)
+                    .getPublicKey(
+                            GetPublicKeyRequest.builder().keyId(NEW_V3_KEY_ALIAS_RSA).build());
+            assertThat(signedToken.getHeader().getAlgorithm(), equalTo(JWSAlgorithm.RS256));
+            assertThat(
+                    signedToken.getHeader().getKeyID(), equalTo(EXPECTED_OPAQUE_NEW_V3_RSA_KEY_ID));
         }
     }
 
