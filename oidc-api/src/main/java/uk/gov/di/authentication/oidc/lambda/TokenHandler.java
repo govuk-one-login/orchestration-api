@@ -35,6 +35,7 @@ import uk.gov.di.orchestration.shared.exceptions.OrchRefreshTokenException;
 import uk.gov.di.orchestration.shared.exceptions.TokenAuthInvalidException;
 import uk.gov.di.orchestration.shared.exceptions.TokenAuthUnsupportedMethodException;
 import uk.gov.di.orchestration.shared.helpers.ApiResponse;
+import uk.gov.di.orchestration.shared.helpers.TlsMetricsHelper;
 import uk.gov.di.orchestration.shared.services.AuditService;
 import uk.gov.di.orchestration.shared.services.ClientSignatureValidationService;
 import uk.gov.di.orchestration.shared.services.ConfigurationService;
@@ -273,6 +274,7 @@ public class TokenHandler
                                 CLIENT.getValue(), clientRegistry.getClientID(),
                                 CLIENT_NAME.getValue(), clientRegistry.getClientName()));
         metrics.increment(SUCCESSFUL_TOKEN_ISSUED.getValue(), dimensions);
+        TlsMetricsHelper.emitMetrics(input, dimensions, metrics);
 
         LOG.info("Successfully generated tokens");
         return ApiResponse.ok(tokenResponse);

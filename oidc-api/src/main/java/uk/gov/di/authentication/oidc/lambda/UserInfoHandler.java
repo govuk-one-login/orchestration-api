@@ -20,6 +20,7 @@ import uk.gov.di.orchestration.shared.entity.ErrorResponse;
 import uk.gov.di.orchestration.shared.entity.ValidClaims;
 import uk.gov.di.orchestration.shared.exceptions.AccessTokenException;
 import uk.gov.di.orchestration.shared.exceptions.ClientNotFoundException;
+import uk.gov.di.orchestration.shared.helpers.TlsMetricsHelper;
 import uk.gov.di.orchestration.shared.services.AuditService;
 import uk.gov.di.orchestration.shared.services.AuthenticationUserInfoStorageService;
 import uk.gov.di.orchestration.shared.services.ConfigurationService;
@@ -35,8 +36,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import static com.nimbusds.oauth2.sdk.token.BearerTokenError.MISSING_TOKEN;
-import static uk.gov.di.orchestration.shared.domain.CloudwatchMetricDimensions.CLIENT;
-import static uk.gov.di.orchestration.shared.domain.CloudwatchMetricDimensions.ENVIRONMENT;
+import static uk.gov.di.orchestration.shared.domain.CloudwatchMetricDimensions.*;
 import static uk.gov.di.orchestration.shared.domain.CloudwatchMetrics.USER_INFO_RETURNED;
 import static uk.gov.di.orchestration.shared.domain.RequestHeaders.AUTHORIZATION_HEADER;
 import static uk.gov.di.orchestration.shared.helpers.ApiGatewayResponseHelper.generateApiGatewayProxyErrorResponse;
@@ -173,6 +173,8 @@ public class UserInfoHandler
                                 ENVIRONMENT.getValue(), configurationService.getEnvironment(),
                                 CLIENT.getValue(), accessTokenInfo.clientID()));
         metrics.increment(USER_INFO_RETURNED.getValue(), dimensions);
+
+        TlsMetricsHelper.emitMetrics(input, dimensions, metrics);
 
         return generateApiGatewayProxyResponse(200, userInfo.toJSONString());
     }

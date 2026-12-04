@@ -9,7 +9,8 @@ public enum CloudwatchMetrics {
     SIGN_IN_NEW_ACCOUNT_BY_CLIENT("SignInNewAccountByClient"),
     SIGN_IN_EXISTING_ACCOUNT_BY_CLIENT("SignInExistingAccountByClient"),
     SUCCESSFUL_TOKEN_ISSUED("SuccessfulTokenIssued"),
-    USER_INFO_RETURNED("UserInfoReturned");
+    USER_INFO_RETURNED("UserInfoReturned"),
+    TLS_DETAILS("TlsDetails");
     private String value;
 
     CloudwatchMetrics(String value) {
