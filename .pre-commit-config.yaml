@@ -21,7 +21,7 @@ repos:
       - id: destroyed-symlinks
 
   - repo: https://github.com/aws-cloudformation/cfn-lint
-    rev: v1.57.0
+    rev: v1.61.0
     hooks:
       - id: cfn-lint
         exclude: "\
@@ -41,7 +41,7 @@ repos:
       - id: gradle-spotless-apply
 
   - repo: https://github.com/antonbabenko/pre-commit-terraform
-    rev: v1.109.1
+    rev: v1.109.5
     hooks:
       - id: terraform_fmt
 
@@ -63,7 +63,7 @@ repos:
           - --fix
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.16.8
+    rev: v0.17.6
     hooks:
       - id: ruff
         args: ["--fix"]
@@ -76,12 +76,12 @@ repos:
         exclude: gradlew|pre-commit.sh
 
   - repo: https://github.com/rhysd/actionlint
-    rev: v1.7.7
+    rev: v1.7.12
     hooks:
       - id: actionlint
 
   - repo: https://github.com/terraform-docs/terraform-docs
-    rev: "v0.19.0"
+    rev: "v0.25.1"
     hooks:
       - id: terraform-docs-go
         types_or:
