@@ -5118,7 +5118,7 @@ Resources:
           SIS_BACKEND_URI: !If
             - IpvExists
             - !Sub
-              - https://{SisBackendApiId}.execute-api.eu-west-2.amazonaws.com/v1
+              - https://${SisBackendApiId}.execute-api.eu-west-2.amazonaws.com/v1
               - SisBackendApiId:
                   !FindInMap [
                     EnvironmentConfiguration,
