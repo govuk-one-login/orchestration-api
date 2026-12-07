@@ -171,6 +171,7 @@ Mappings:
       serviceNameForKeyRotationStack: "orch"
       sisRolloutPercentage: 100
       logRetentionInDays: 30
+      sisBackendApiId: ""
     build:
       dynatraceSecretArn: arn:aws:secretsmanager:eu-west-2:216552277552:secret:DynatraceNonProductionVariables
       dynatraceLayerArn: arn:aws:lambda:eu-west-2:216552277552:layer:Dynatrace_OneAgent_1_331_39_20260206-150338_with_collector_java_arm:1
@@ -207,6 +208,7 @@ Mappings:
       serviceNameForKeyRotationStack: "orch"
       sisRolloutPercentage: 100
       logRetentionInDays: 30
+      sisBackendApiId: ""
     staging:
       dynatraceSecretArn: arn:aws:secretsmanager:eu-west-2:216552277552:secret:DynatraceNonProductionVariables
       dynatraceLayerArn: arn:aws:lambda:eu-west-2:216552277552:layer:Dynatrace_OneAgent_1_331_39_20260206-150338_with_collector_java_arm:1
@@ -245,6 +247,7 @@ Mappings:
       serviceNameForKeyRotationStack: "orch"
       sisRolloutPercentage: 100
       logRetentionInDays: 30
+      sisBackendApiId: 8w2vg1hoy2
     integration:
       dynatraceSecretArn: arn:aws:secretsmanager:eu-west-2:216552277552:secret:DynatraceNonProductionVariables
       dynatraceLayerArn: arn:aws:lambda:eu-west-2:216552277552:layer:Dynatrace_OneAgent_1_331_39_20260206-150338_with_collector_java_arm:1
@@ -281,6 +284,7 @@ Mappings:
       serviceNameForKeyRotationStack: "orch"
       sisRolloutPercentage: 100
       logRetentionInDays: 30
+      sisBackendApiId: i81fwicbxa
     production:
       dynatraceSecretArn: arn:aws:secretsmanager:eu-west-2:216552277552:secret:DynatraceProductionVariables
       dynatraceLayerArn: arn:aws:lambda:eu-west-2:216552277552:layer:Dynatrace_OneAgent_1_331_39_20260206-150338_with_collector_java_arm:1
@@ -317,6 +321,7 @@ Mappings:
       serviceNameForKeyRotationStack: "orch"
       sisRolloutPercentage: 20
       logRetentionInDays: 180 # As close to 6 months as Cloudwatch supports
+      sisBackendApiId: lry4y3vpvj
 
 Globals:
   Function:
@@ -5113,12 +5118,12 @@ Resources:
           SIS_BACKEND_URI: !If
             - IpvExists
             - !Sub
-              - https://reuse-identity.${ServiceDomain}
-              - ServiceDomain:
+              - https://{SisBackendApiId}.execute-api.eu-west-2.amazonaws.com/v1
+              - SisBackendApiId:
                   !FindInMap [
                     EnvironmentConfiguration,
                     !Ref Environment,
-                    serviceDomain,
+                    sisBackendApiId,
                   ]
             - !Sub
               - https://sisstub.oidc.${ServiceDomain}
