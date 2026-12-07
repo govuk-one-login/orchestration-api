@@ -5192,6 +5192,14 @@ Resources:
             ]
           STORAGE_TOKEN_SIGNING_KEY_ALIAS: !Ref OrchStorageTokenSigningKmsKeyAlias
           SEND_STORAGE_TOKEN_TO_IPV_ENABLED: true
+          CREDENTIAL_STORE_URI: !Sub
+            - https://credential-store.${ServiceDomain}
+            - ServiceDomain:
+                !FindInMap [
+                  EnvironmentConfiguration,
+                  !Ref Environment,
+                  serviceDomain,
+                ]
       Policies:
         - !Ref OrchIdentityCredentialsTableReadAndWriteAccessPolicy
         - !Ref ClientRegistryTableReadAccessPolicy
