@@ -108,7 +108,7 @@ public class SISCallbackHandlerTest {
     private static final URI FRONT_END_SESSION_ENDED_URI =
             URI.create("https://example.com/session-ended");
     private static final String FRONT_END_AIS_LOGOUT_URL = "https://example.com/ais-logout";
-    private static final URI SIS_ERROR_URI = URI.create("https://sis/error/unreachable");
+    private static final URI SIS_ERROR_URL = URI.create("https://sis/error/unreachable");
     private static final AuthorizationCode AUTH_CODE = new AuthorizationCode();
     private static final AuthorizationCode NEW_AUTH_CODE = new AuthorizationCode();
     private static final String COOKIE = "Cookie";
@@ -222,7 +222,7 @@ public class SISCallbackHandlerTest {
                                 Map.of(ResponseHeaders.LOCATION, ACCESS_DENIED_URI.toString()),
                                 null));
         when(configurationService.isIdentityEnabled()).thenReturn(true);
-        when(configurationService.getSISErrorUrl()).thenReturn(SIS_ERROR_URI);
+        when(configurationService.getSISErrorUrl()).thenReturn(SIS_ERROR_URL);
         handler =
                 new SISCallbackHandler(
                         configurationService,
@@ -433,7 +433,7 @@ public class SISCallbackHandlerTest {
 
         var response = handler.handleRequest(request, context);
 
-        assertDoesRedirectToPage(response, SIS_ERROR_URI.toString());
+        assertDoesRedirectToPage(response, SIS_ERROR_URL.toString());
         assertAuditEventsSubmitted(
                 ORCH_SIS_SUCCESSFUL_AUTHORISATION_RESPONSE_RECEIVED,
                 ORCH_SIS_UNSUCCESSFUL_TOKEN_RESPONSE_RECEIVED);

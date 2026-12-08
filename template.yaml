@@ -5137,7 +5137,7 @@ Resources:
                     !Ref Environment,
                     serviceDomain,
                   ]
-          SIS_ERROR_URI: !If
+          SIS_ERROR_URL: !If
             - IpvExists
             - !Sub
               - https://reuse-identity.${ServiceDomain}/error/unreachable
