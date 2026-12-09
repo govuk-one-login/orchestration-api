@@ -471,6 +471,16 @@ public class SISCallbackHandler
                         context.getAwsRequestId(),
                         identityContext.clientRegistry().getClientID(),
                         identityContext.orchClientSessionItem().getClientSessionId());
+        var spotQueuedAt = NowHelper.now().toInstant().toEpochMilli();
+
+        if (configurationService.saveClaimsBeforeSPOTRequest()) {
+            identityCallbackHelper.saveIdentityClaimsToDynamo(
+                    identityContext.orchClientSessionItem().getClientSessionId(),
+                    new Subject(identityContext.orchClientSessionItem().getRpPairwiseId()),
+                    userIdentityUserInfo,
+                    spotQueuedAt);
+        }
+
         identitySPOTService.queueSPOTRequest(
                 logIds,
                 getSectorIdentifierForClient(
@@ -482,13 +492,13 @@ public class SISCallbackHandler
                 identityContext.clientRegistry().getClientID(),
                 auditContext);
 
-        var spotQueuedAt = NowHelper.now().toInstant().toEpochMilli();
-
-        identityCallbackHelper.saveIdentityClaimsToDynamo(
-                identityContext.orchClientSessionItem().getClientSessionId(),
-                new Subject(identityContext.orchClientSessionItem().getRpPairwiseId()),
-                userIdentityUserInfo,
-                spotQueuedAt);
+        if (!configurationService.saveClaimsBeforeSPOTRequest()) {
+            identityCallbackHelper.saveIdentityClaimsToDynamo(
+                    identityContext.orchClientSessionItem().getClientSessionId(),
+                    new Subject(identityContext.orchClientSessionItem().getRpPairwiseId()),
+                    userIdentityUserInfo,
+                    spotQueuedAt);
+        }
     }
 
     private APIGatewayProxyResponseEvent waitForSPOT(
