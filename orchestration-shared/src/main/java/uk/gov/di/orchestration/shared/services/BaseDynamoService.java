@@ -18,6 +18,8 @@ import software.amazon.awssdk.services.dynamodb.model.DescribeTableResponse;
 import software.amazon.awssdk.services.dynamodb.model.QueryRequest;
 import software.amazon.awssdk.services.dynamodb.model.QueryResponse;
 import software.amazon.awssdk.services.dynamodb.model.ResourceNotFoundException;
+import software.amazon.awssdk.services.dynamodb.model.ReturnValue;
+import software.amazon.awssdk.services.dynamodb.model.UpdateItemRequest;
 import uk.gov.di.orchestration.shared.helpers.TableNameHelper;
 
 import java.util.List;
@@ -32,6 +34,7 @@ public class BaseDynamoService<T> {
     private final DynamoDbTable<T> dynamoTable;
     private final DynamoDbClient client;
     private final DynamoDbEnhancedClient enhancedClient;
+    private final TableSchema<T> schema;
 
     public BaseDynamoService(
             Class<T> objectClass, String table, ConfigurationService configurationService) {
@@ -48,8 +51,9 @@ public class BaseDynamoService<T> {
                 TableNameHelper.getFullTableName(table, configurationService, isTableInOrchAccount);
 
         client = createDynamoClient(configurationService);
+        schema = TableSchema.fromBean(objectClass);
         enhancedClient = DynamoDbEnhancedClient.builder().dynamoDbClient(client).build();
-        dynamoTable = enhancedClient.table(tableName, TableSchema.fromBean(objectClass));
+        dynamoTable = enhancedClient.table(tableName, schema);
         if (!isTableInOrchAccount || IS_LOCAL_ENV) {
             warmUp();
         }
@@ -59,6 +63,7 @@ public class BaseDynamoService<T> {
         this.dynamoTable = dynamoTable;
         this.client = client;
         this.enhancedClient = DynamoDbEnhancedClient.builder().dynamoDbClient(client).build();
+        this.schema = dynamoTable.tableSchema();
     }
 
     public void update(T item) {
@@ -177,5 +182,14 @@ public class BaseDynamoService<T> {
 
         enhancedClient.batchWriteItem(
                 BatchWriteItemEnhancedRequest.builder().writeBatches(writeBatch.build()).build());
+    }
+
+    public T updateWithExpressionAndReturnNew(UpdateItemRequest updateItemRequest) {
+        UpdateItemRequest updateItem =
+                updateItemRequest.toBuilder()
+                        .tableName(dynamoTable.tableName())
+                        .returnValues(ReturnValue.ALL_NEW)
+                        .build();
+        return schema.mapToItem(client.updateItem(updateItemRequest).attributes());
     }
 }
