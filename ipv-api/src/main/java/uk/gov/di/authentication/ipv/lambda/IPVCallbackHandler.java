@@ -426,6 +426,14 @@ public class IPVCallbackHandler
                             context.getAwsRequestId(),
                             clientId,
                             clientSessionId);
+
+            var spotQueuedAt = NowHelper.now().toInstant().toEpochMilli();
+
+            if (configurationService.saveClaimsBeforeSPOTRequest()) {
+                ipvCallbackHelper.saveIdentityClaimsToDynamo(
+                        clientSessionId, rpPairwiseSubject, userIdentityUserInfo, spotQueuedAt);
+            }
+
             ipvCallbackHelper.queueSPOTRequest(
                     logIds,
                     getSectorIdentifierForClient(
@@ -435,11 +443,11 @@ public class IPVCallbackHandler
                     userIdentityUserInfo,
                     clientId);
 
-            var spotQueuedAt = NowHelper.now().toInstant().toEpochMilli();
-
+            if (!configurationService.saveClaimsBeforeSPOTRequest()) {
+                ipvCallbackHelper.saveIdentityClaimsToDynamo(
+                        clientSessionId, rpPairwiseSubject, userIdentityUserInfo, spotQueuedAt);
+            }
             auditService.submitAuditEvent(IPVAuditableEvent.IPV_SPOT_REQUESTED, clientId, user);
-            ipvCallbackHelper.saveIdentityClaimsToDynamo(
-                    clientSessionId, rpPairwiseSubject, userIdentityUserInfo, spotQueuedAt);
 
             URI redirectURI = null;
             if (configurationService.isSyncWaitForSpotEnabled()) {
