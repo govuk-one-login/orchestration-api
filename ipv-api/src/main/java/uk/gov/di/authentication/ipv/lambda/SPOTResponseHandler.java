@@ -104,7 +104,7 @@ public class SPOTResponseHandler implements RequestHandler<SQSEvent, Object> {
                     auditService.submitAuditEvent(
                             IPV_SUCCESSFUL_SPOT_RESPONSE_RECEIVED, logIds.getClientId(), user);
                     var updatedIdentityCredentials =
-                            dynamoIdentityService.addCoreIdentityJWT(
+                            dynamoIdentityService.updateWithCoreIdentityJWT(
                                     logIds.getClientSessionId(),
                                     spotResponse.getSub(),
                                     spotResponse.getClaims().values().stream()
