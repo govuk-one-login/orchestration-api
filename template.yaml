@@ -170,6 +170,15 @@ Mappings:
         "x": "ccziorFA2LGN3Jdd8pAQNNLjYkTM5DqD2bXiHb62HF4",
         "y": "nd02oQv8Uz9mjy3-EUG6nzuzdhW4TwYh6RA94n8RAJc",
         "alg": "ES256"
+        },
+        {
+        "kty": "EC",
+        "use": "sig",
+        "crv": "P-256",
+        "kid": "d3ce2c5597922a883e3ad4318c2e2c8ad521ef684227679fe45c15c4c2fa78ab",
+        "x": "Xtdj8u8cYVU1Dp1ldOxpNuNLg2KuD3ebLVBBIbjQnxs",
+        "y": "RK65pbTTSbNvbDnp9Dm6TxYy7XNbYqZ_ZSIheOKtQIY",
+        "alg": "ES256"
         }]'
       oidcDomainName: "oidc.dev.account.gov.uk"
       serviceNameForKeyRotationStack: "orch"
@@ -206,6 +215,15 @@ Mappings:
         "kid": "d979391a6cbe7b04fe99c1110beb427cdaea34a766299333305f620a30f5b83b",
         "x": "CzgXTqLUvx0P06QkOujQwTBSs8v47F3wl3eGLkvmC7E",
         "y": "7UOFJn9pipVDB1PlAbD57wk6a7RzjjyjIvJTbPGIfNw",
+        "alg": "ES256"
+        },
+        {
+        "kty": "EC",
+        "use": "sig",
+        "crv": "P-256",
+        "kid": "f1c977dcb3781d2a1e2984473a4b1a4c0d2299436e30e887dd10fe59a994fedc",
+        "x": "1aN39K9JrP7WfuwhG7BgCuaZOS2NjdtDtU0SxB0m_eg",
+        "y": "j5Wa7l24pWhPWniAyjHGGygF0RBB8gP5YDsnh_dazGY",
         "alg": "ES256"
         }]'
       oidcDomainName: "oidc.build.account.gov.uk"
@@ -246,6 +264,15 @@ Mappings:
         "x": "OojcuT6SOTltMzoyO_G4bLXeMvETBTBVUoBnG6YRuBA",
         "y": "KCkzB3M9l4tcDchHM8agucY05giwCvSuNTB0M-W3--Y",
         "alg": "ES256"
+        },
+        {
+        "kty": "EC",
+        "use": "sig",
+        "crv": "P-256",
+        "kid": "7bf57dfe7631d88f6f5e75ba8da5108db608a9be239094e38a4b370f57a81a90",
+        "x": "1V42sCBnW4pVS_IwImfSR-e1JfLv839Qo3enSOCH_f8",
+        "y": "_m8jNdEvpPykQYS3NqKk77lF8LajYR83YmcMoJzmpsc",
+        "alg": "ES256"
         }]'
       oidcDomainName: "oidc.staging.account.gov.uk"
       serviceNameForKeyRotationStack: "orch"
@@ -283,6 +310,15 @@ Mappings:
         "x": "5URVCgH4HQgkg37kiipfOGjyVft0R5CdjFJahRoJjEw",
         "y": "QzrvsnDy3oY1yuz55voaAq9B1M5tfhgW3FBjh_n_F0U",
         "alg": "ES256"
+        },
+        {
+        "kty": "EC",
+        "use": "sig",
+        "crv": "P-256",
+        "kid": "f92f9f83d35a53311707973271c11a6a12d869e8e3bd7314454292b8d8d4b89f",
+        "x": "rRZZWFw18Rk44QQwSV1c9J3j-nR1UEDiSWJ5lm3Q02M",
+        "y": "Tu3-5xWQcacuBa8fnY6ZAMwkskfJyuV0-4I68F4zvXs",
+        "alg": "ES256"
         }]'
       oidcDomainName: "oidc.integration.account.gov.uk"
       serviceNameForKeyRotationStack: "orch"
@@ -319,6 +355,15 @@ Mappings:
         "kid": "f02aec21220ef7b502e6396304345a7b87cffbdc4239ed09a136b164c6cf8e30",
         "x": "qBwa5L5ZA33RortEjaQ8_lwrVd-EE2eVsgOC84VwyVQ",
         "y": "ONF88GoP9xQJtq8RRV6zquggcd7xtggzZ20yW-PljHE",
+        "alg": "ES256"
+        },
+        {
+        "kty": "EC",
+        "use": "sig",
+        "crv": "P-256",
+        "kid": "436d8a107bc19f2c7de6791e906fe46d53e0eb8ae7083b628e8793b11b0601d9",
+        "x": "uG4PeG7sCfxt_mmhxXxwcm3wb31d1f18tf6buTjgIZs",
+        "y": "mvZDNAEbBMVUFdt_8lG1BGfCsPii4iE0gLrsFMyuXf8",
         "alg": "ES256"
         }]'
       oidcDomainName: "oidc.account.gov.uk"
