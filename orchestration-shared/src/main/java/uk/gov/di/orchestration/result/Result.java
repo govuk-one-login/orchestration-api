@@ -15,6 +15,8 @@ public sealed interface Result<T, E> permits Ok, Err {
 
     <U> Result<U, E> map(Function<T, U> mapper);
 
+    <U> Result<U, E> flatMap(Function<T, Result<U, E>> mapper);
+
     <U> U resolve(Function<T, U> okMap, Function<E, U> errMap);
 
     Result<T, E> tap(Consumer<? super T> action);

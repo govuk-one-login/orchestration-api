@@ -15,6 +15,11 @@ public record Ok<T, E>(T value) implements Result<T, E> {
     }
 
     @Override
+    public <U> Result<U, E> flatMap(Function<T, Result<U, E>> mapper) {
+        return mapper.apply(value);
+    }
+
+    @Override
     public Result<T, E> tap(Consumer<? super T> action) {
         action.accept(value);
         return this;

@@ -28,6 +28,30 @@ class ResultTest {
     }
 
     @Test
+    void okFlatMapReturnsOkWhenMapperDoes() {
+        Result<Integer, String> result =
+                Result.<Integer, String>ok(21).flatMap(n -> Result.ok(n * 2));
+
+        assertThat(result, is(okWithValue(42)));
+    }
+
+    @Test
+    void okFlatMapReturnsAnErrWhenMapperDoes() {
+        Result<Integer, String> result =
+                Result.<Integer, String>ok(21).flatMap(n -> Result.err("failed"));
+
+        assertThat(result, is(Result.err("failed")));
+    }
+
+    @Test
+    void errFlatMapIsUnmodified() {
+        Result<Integer, String> result =
+                Result.<Integer, String>err("failed").flatMap(n -> Result.ok(n * 2));
+
+        assertThat(result, is(Result.err("failed")));
+    }
+
+    @Test
     void resolveAppliesToOkValue() {
         var ok =
                 Result.<String, String>ok("hello")
