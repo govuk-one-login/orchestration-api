@@ -5,6 +5,26 @@ import java.util.function.Function;
 
 public record Err<T, E>(E value) implements Result<T, E> {
     @Override
+    public boolean isOk() {
+        return false;
+    }
+
+    @Override
+    public boolean isErr() {
+        return true;
+    }
+
+    @Override
+    public T getOk() {
+        throw new IllegalStateException("Cannot get Ok from Err");
+    }
+
+    @Override
+    public E getErr() {
+        return value;
+    }
+
+    @Override
     public <U> Result<U, E> map(Function<T, U> mapper) {
         return new Err<>(value);
     }

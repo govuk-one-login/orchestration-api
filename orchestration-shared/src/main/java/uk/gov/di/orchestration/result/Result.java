@@ -5,6 +5,14 @@ import java.util.function.Function;
 
 public sealed interface Result<T, E> permits Ok, Err {
 
+    boolean isOk();
+
+    boolean isErr();
+
+    T getOk();
+
+    E getErr();
+
     static <T, E> Result<T, E> ok(T value) {
         return new Ok<>(value);
     }
