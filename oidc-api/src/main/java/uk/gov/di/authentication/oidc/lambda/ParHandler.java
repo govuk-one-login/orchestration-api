@@ -5,6 +5,9 @@ import com.amazonaws.services.lambda.runtime.RequestHandler;
 import com.amazonaws.services.lambda.runtime.events.APIGatewayProxyRequestEvent;
 import com.amazonaws.services.lambda.runtime.events.APIGatewayProxyResponseEvent;
 import org.apache.logging.log4j.ThreadContext;
+import uk.gov.di.authentication.oidc.entity.ParResponse;
+import uk.gov.di.orchestration.result.Ok;
+import uk.gov.di.orchestration.shared.helpers.ApiResponse;
 import uk.gov.di.orchestration.shared.services.ConfigurationService;
 
 import static uk.gov.di.orchestration.shared.helpers.LogLineHelper.LogFieldName.AWS_REQUEST_ID;
@@ -25,7 +28,8 @@ public class ParHandler
     public APIGatewayProxyResponseEvent handleRequest(
             APIGatewayProxyRequestEvent input, Context context) {
         attachTracingInformation(input, context);
-        return null;
+        return new Ok<>(new ParResponse(" urn:ietf:params:oauth:request_uri:1234", 60))
+                .resolve(ApiResponse::ok, ApiResponse::badRequest);
     }
 
     private void attachTracingInformation(APIGatewayProxyRequestEvent input, Context context) {
