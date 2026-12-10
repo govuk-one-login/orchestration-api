@@ -1,5 +1,6 @@
 package uk.gov.di.orchestration.result;
 
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 public record Ok<T, E>(T value) implements Result<T, E> {
@@ -11,5 +12,16 @@ public record Ok<T, E>(T value) implements Result<T, E> {
     @Override
     public <U> U resolve(Function<T, U> okMap, Function<E, U> errMap) {
         return okMap.apply(value);
+    }
+
+    @Override
+    public Result<T, E> tap(Consumer<? super T> action) {
+        action.accept(value);
+        return this;
+    }
+
+    @Override
+    public Result<T, E> tapErr(Consumer<? super E> action) {
+        return this; // No-op for Ok
     }
 }

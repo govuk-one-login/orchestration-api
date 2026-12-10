@@ -1,10 +1,13 @@
 package uk.gov.di.orchestration.result;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import static java.util.function.Function.identity;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static uk.gov.di.orchestration.sharedtest.matchers.ResultMatcher.errWithValue;
 import static uk.gov.di.orchestration.sharedtest.matchers.ResultMatcher.okWithValue;
 
@@ -42,5 +45,51 @@ class ResultTest {
                         .resolve(identity(), identity());
 
         assertThat(err, is("hello"));
+    }
+
+    @Nested
+    class ResultTapTest {
+
+        private int count;
+
+        @Test
+        void okTapAppliesSideEffects() {
+            Result<String, String> result = Result.ok("hello");
+
+            Result<String, String> returned = result.tap(v -> count++);
+
+            assertEquals(1, count);
+            assertSame(result, returned);
+        }
+
+        @Test
+        void okTapErrDoesNotApplySideEffects() {
+            Result<String, String> result = Result.ok("hello");
+
+            Result<String, String> returned = result.tapErr(e -> count++);
+
+            assertEquals(0, count);
+            assertSame(result, returned);
+        }
+
+        @Test
+        void errTapDoesNotApplySideEffects() {
+            Result<String, String> result = Result.err("boom");
+
+            Result<String, String> returned = result.tap(v -> count++);
+
+            assertEquals(0, count);
+            assertSame(result, returned);
+        }
+
+        @Test
+        void errTapErrAppliesSideEffects() {
+            Result<String, String> result = Result.err("boom");
+
+            Result<String, String> returned = result.tapErr(e -> count++);
+
+            assertEquals(1, count);
+            assertSame(result, returned);
+        }
     }
 }
