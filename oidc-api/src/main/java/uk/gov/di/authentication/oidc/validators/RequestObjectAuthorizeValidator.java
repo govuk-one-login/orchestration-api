@@ -82,12 +82,10 @@ public class RequestObjectAuthorizeValidator extends BaseAuthorizeValidator {
         this.claimsVerifier = defaultJWTClaimsVerifier(null, null, clock);
     }
 
-    @Override
-    public Optional<AuthRequestError> validate(AuthenticationRequest authRequest)
+    public Optional<AuthRequestError> validate(AuthenticationRequest authRequest, URI audienceClaim)
             throws ClientSignatureValidationException,
                     InvalidAuthorizeRequestException,
                     JwksException {
-
         var clientId = authRequest.getClientID().toString();
         attachLogFieldToLogs(CLIENT_ID, clientId);
         ClientRegistry client = getClientFromDynamo(clientId);
@@ -179,7 +177,7 @@ public class RequestObjectAuthorizeValidator extends BaseAuthorizeValidator {
                 return errorResponse(redirectURI, OAuth2Error.INVALID_REQUEST, state);
             }
             if (Objects.isNull(jwtClaimsSet.getAudience())
-                    || !jwtClaimsSet.getAudience().contains(oidcApi.authorizeURI().toString())) {
+                    || !jwtClaimsSet.getAudience().contains(audienceClaim.toString())) {
                 logErrorInProdElseWarn("Invalid or missing audience");
                 return errorResponse(redirectURI, OAuth2Error.ACCESS_DENIED, state);
             }
@@ -288,6 +286,15 @@ public class RequestObjectAuthorizeValidator extends BaseAuthorizeValidator {
         } catch (ParseException e) {
             throw new RuntimeException(e);
         }
+    }
+    ;
+
+    @Override
+    public Optional<AuthRequestError> validate(AuthenticationRequest authRequest)
+            throws ClientSignatureValidationException,
+                    InvalidAuthorizeRequestException,
+                    JwksException {
+        return validate(authRequest, oidcApi.authorizeURI());
     }
 
     private boolean requestContainsInvalidScopes(Scope scopes, ClientRegistry client) {
