@@ -71,6 +71,22 @@ class ResultTest {
         assertThat(err, is("hello"));
     }
 
+    @Test
+    void flatMapErrModifiesErr() {
+        Result<Integer, Integer> result =
+                Result.<Integer, Integer>err(21).flatMapErr(n -> Result.err(n * 2));
+
+        assertThat(result, is(errWithValue(42)));
+    }
+
+    @Test
+    void flatMapErrIgnoresOk() {
+        Result<Integer, Integer> result =
+                Result.<Integer, Integer>ok(21).flatMapErr(n -> Result.err(n * 2));
+
+        assertThat(result, is(okWithValue(21)));
+    }
+
     @Nested
     class ResultTapTest {
 

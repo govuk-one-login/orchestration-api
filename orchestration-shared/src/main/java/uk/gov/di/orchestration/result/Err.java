@@ -34,6 +34,11 @@ public record Err<T, E>(E value) implements Result<T, E> {
     }
 
     @Override
+    public <U> Result<T, U> flatMapErr(Function<E, Result<T, U>> mapper) {
+        return mapper.apply(value);
+    }
+
+    @Override
     public <U> U resolve(Function<T, U> okMap, Function<E, U> errMap) {
         return errMap.apply(value);
     }

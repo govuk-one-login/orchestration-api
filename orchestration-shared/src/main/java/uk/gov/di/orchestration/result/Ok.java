@@ -40,6 +40,11 @@ public record Ok<T, E>(T value) implements Result<T, E> {
     }
 
     @Override
+    public <U> Result<T, U> flatMapErr(Function<E, Result<T, U>> mapper) {
+        return Result.ok(value);
+    }
+
+    @Override
     public Result<T, E> tap(Consumer<? super T> action) {
         action.accept(value);
         return this;
