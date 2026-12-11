@@ -11,21 +11,30 @@ public record ParContext(
         Map<String, String> headers,
         Map<String, String> body,
         ClientRegistry clientRegistry,
-        AuthenticationRequest authenticationRequest) {
+        AuthenticationRequest authenticationRequest,
+        String requestUri) {
 
     public static ParContext from(APIGatewayProxyRequestEvent input) {
-        return new ParContext(input.getBody(), input.getHeaders(), null, null, null);
+        return new ParContext(input.getBody(), input.getHeaders(), null, null, null, null);
     }
 
     public ParContext withBody(Map<String, String> body) {
-        return new ParContext(rawBody, headers, body, clientRegistry, authenticationRequest);
+        return new ParContext(
+                rawBody, headers, body, clientRegistry, authenticationRequest, requestUri);
     }
 
     public ParContext withClientRegistry(ClientRegistry clientRegistry) {
-        return new ParContext(rawBody, headers, body, clientRegistry, authenticationRequest);
+        return new ParContext(
+                rawBody, headers, body, clientRegistry, authenticationRequest, requestUri);
     }
 
     public ParContext withAuthenticationRequest(AuthenticationRequest authenticationRequest) {
-        return new ParContext(rawBody, headers, body, clientRegistry, authenticationRequest);
+        return new ParContext(
+                rawBody, headers, body, clientRegistry, authenticationRequest, requestUri);
+    }
+
+    public ParContext withRequestUri(String requestUri) {
+        return new ParContext(
+                rawBody, headers, body, clientRegistry, authenticationRequest, requestUri);
     }
 }
