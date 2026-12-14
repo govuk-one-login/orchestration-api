@@ -30,10 +30,6 @@ Parameters:
     Type: String
     Description: The ARN of the permissions boundary to apply when creating IAM roles
     Default: nonenonenonenonenone
-  LoggingSubscriptionEndpointArn:
-    Type: String
-    Description: The ARN of the subscription endpoint to send logs to splunk
-    Default: "arn:aws:logs:eu-west-2:885513274347:destination:csls_cw_logs_destination_prodpython-2"
   LambdaDeploymentPreference:
     Type: String
     Description: Specifies the configuration to enable gradual Lambda deployments
@@ -71,13 +67,6 @@ Conditions:
       !Equals [production, !Ref Environment],
     ]
   IsNotIntegration: !Not [!Equals [!Ref Environment, integration]]
-  IsNotDevOrProd:
-    !Not [
-      !Or [
-        !Equals [dev, !Ref Environment],
-        !Equals [production, !Ref Environment],
-      ],
-    ]
   IsIntegrationOrProduction:
     !Or [
       !Equals [!Ref Environment, integration],
@@ -1517,14 +1506,6 @@ Resources:
           logRetentionInDays,
         ]
 
-  FetchJwksSubscriptionFilter:
-    Condition: IsNotDevEnvironment
-    Type: AWS::Logs::SubscriptionFilter
-    Properties:
-      DestinationArn: !Ref LoggingSubscriptionEndpointArn
-      FilterPattern: ""
-      LogGroupName: !Ref FetchJwksFunctionLogGroup
-
   FetchJwksFunctionErrorMetricFilter:
     Type: AWS::Logs::MetricFilter
     Properties:
@@ -1673,14 +1654,6 @@ Resources:
           logRetentionInDays,
         ]
 
-  OpenIdConfigurationSubscriptionFilter:
-    Condition: IsNotDevEnvironment
-    Type: AWS::Logs::SubscriptionFilter
-    Properties:
-      DestinationArn: !Ref LoggingSubscriptionEndpointArn
-      FilterPattern: ""
-      LogGroupName: !Ref OpenIdConfigurationFunctionLogGroup
-
   OpenIdConfigurationFunctionErrorMetricFilter:
     Type: AWS::Logs::MetricFilter
     Properties:
@@ -1817,14 +1790,6 @@ Resources:
           !Ref Environment,
           logRetentionInDays,
         ]
-
-  TrustmarkSubscriptionFilter:
-    Condition: IsNotDevEnvironment
-    Type: AWS::Logs::SubscriptionFilter
-    Properties:
-      DestinationArn: !Ref LoggingSubscriptionEndpointArn
-      FilterPattern: ""
-      LogGroupName: !Ref TrustmarkFunctionLogGroup
 
   TrustmarkFunctionErrorMetricFilter:
     Type: AWS::Logs::MetricFilter
@@ -1979,14 +1944,6 @@ Resources:
           !Ref Environment,
           logRetentionInDays,
         ]
-
-  BackChannelLogoutRequestSubscriptionFilter:
-    Condition: IsNotDevEnvironment
-    Type: AWS::Logs::SubscriptionFilter
-    Properties:
-      DestinationArn: !Ref LoggingSubscriptionEndpointArn
-      FilterPattern: ""
-      LogGroupName: !Ref BackChannelLogoutRequestFunctionLogGroup
 
   BackChannelLogoutRequestFunctionErrorMetricFilter:
     Type: AWS::Logs::MetricFilter
@@ -2206,14 +2163,6 @@ Resources:
           logRetentionInDays,
         ]
 
-  DocAppSubscriptionFilter:
-    Condition: IsNotDevEnvironment
-    Type: AWS::Logs::SubscriptionFilter
-    Properties:
-      DestinationArn: !Ref LoggingSubscriptionEndpointArn
-      FilterPattern: ""
-      LogGroupName: !Ref DocAppCallbackFunctionLogGroup
-
   DocAppCallbackFunctionOrchestrationApiPermission:
     Type: AWS::Lambda::Permission
     Properties:
@@ -2417,14 +2366,6 @@ Resources:
           logRetentionInDays,
         ]
 
-  TokenSubscriptionFilter:
-    Condition: IsNotDevEnvironment
-    Type: AWS::Logs::SubscriptionFilter
-    Properties:
-      DestinationArn: !Ref LoggingSubscriptionEndpointArn
-      FilterPattern: ""
-      LogGroupName: !Ref TokenFunctionLogGroup
-
   TokenFunctionErrorMetricFilter:
     Type: AWS::Logs::MetricFilter
     Properties:
@@ -2621,14 +2562,6 @@ Resources:
           logRetentionInDays,
         ]
 
-  LogoutFunctionSubscriptionFilter:
-    Condition: IsNotDevEnvironment
-    Type: AWS::Logs::SubscriptionFilter
-    Properties:
-      DestinationArn: !Ref LoggingSubscriptionEndpointArn
-      FilterPattern: ""
-      LogGroupName: !Ref LogoutFunctionLogGroup
-
   LogoutFunctionErrorMetricFilter:
     Type: AWS::Logs::MetricFilter
     Properties:
@@ -2786,14 +2719,6 @@ Resources:
           !Ref Environment,
           logRetentionInDays,
         ]
-
-  GlobalLogoutFunctionSubscriptionFilter:
-    Condition: IsNotDevEnvironment
-    Type: AWS::Logs::SubscriptionFilter
-    Properties:
-      DestinationArn: !Ref LoggingSubscriptionEndpointArn
-      FilterPattern: ""
-      LogGroupName: !Ref GlobalLogoutFunctionLogGroup
 
   GlobalLogoutFunctionErrorMetricFilter:
     Type: AWS::Logs::MetricFilter
@@ -3289,14 +3214,6 @@ Resources:
           logRetentionInDays,
         ]
 
-  AuthenticationCallbackSubscriptionFilter:
-    Condition: IsNotDevEnvironment
-    Type: AWS::Logs::SubscriptionFilter
-    Properties:
-      DestinationArn: !Ref LoggingSubscriptionEndpointArn
-      FilterPattern: ""
-      LogGroupName: !Ref AuthenticationCallbackFunctionLogGroup
-
   AuthenticationCallbackFunctionErrorMetricFilter:
     Type: AWS::Logs::MetricFilter
     Properties:
@@ -3507,14 +3424,6 @@ Resources:
           logRetentionInDays,
         ]
 
-  JwksSubscriptionFilter:
-    Condition: IsNotDevEnvironment
-    Type: AWS::Logs::SubscriptionFilter
-    Properties:
-      DestinationArn: !Ref LoggingSubscriptionEndpointArn
-      FilterPattern: ""
-      LogGroupName: !Ref JwksFunctionLogGroup
-
   JwksFunctionErrorMetricFilter:
     Type: AWS::Logs::MetricFilter
     Properties:
@@ -3646,14 +3555,6 @@ Resources:
           logRetentionInDays,
         ]
 
-  IpvJwksSubscriptionFilter:
-    Condition: IsNotDevEnvironment
-    Type: AWS::Logs::SubscriptionFilter
-    Properties:
-      DestinationArn: !Ref LoggingSubscriptionEndpointArn
-      FilterPattern: ""
-      LogGroupName: !Ref IpvJwksFunctionLogGroup
-
   IpvJwksFunctionErrorMetricFilter:
     Type: AWS::Logs::MetricFilter
     Properties:
@@ -3767,14 +3668,6 @@ Resources:
           logRetentionInDays,
         ]
 
-  SISJwksSubscriptionFilter:
-    Condition: IsNotDevEnvironment
-    Type: AWS::Logs::SubscriptionFilter
-    Properties:
-      DestinationArn: !Ref LoggingSubscriptionEndpointArn
-      FilterPattern: ""
-      LogGroupName: !Ref SISJwksFunctionLogGroup
-
   SISJwksFunctionErrorMetricFilter:
     Type: AWS::Logs::MetricFilter
     Properties:
@@ -3886,14 +3779,6 @@ Resources:
           !Ref Environment,
           logRetentionInDays,
         ]
-
-  AuthJwksSubscriptionFilter:
-    Condition: IsNotDevEnvironment
-    Type: AWS::Logs::SubscriptionFilter
-    Properties:
-      DestinationArn: !Ref LoggingSubscriptionEndpointArn
-      FilterPattern: ""
-      LogGroupName: !Ref AuthJwksFunctionLogGroup
 
   AuthJwksFunctionErrorMetricFilter:
     Type: AWS::Logs::MetricFilter
@@ -4160,14 +4045,6 @@ Resources:
           logRetentionInDays,
         ]
 
-  AuthorisationSubscriptionFilter:
-    Condition: IsNotDevEnvironment
-    Type: AWS::Logs::SubscriptionFilter
-    Properties:
-      DestinationArn: !Ref LoggingSubscriptionEndpointArn
-      FilterPattern: ""
-      LogGroupName: !Ref AuthorisationFunctionLogGroup
-
   AuthorisationFunctionErrorMetricFilter:
     Type: AWS::Logs::MetricFilter
     Properties:
@@ -4354,14 +4231,6 @@ Resources:
           logRetentionInDays,
         ]
 
-  UserInfoFunctionSubscriptionFilter:
-    Condition: IsNotDevEnvironment
-    Type: AWS::Logs::SubscriptionFilter
-    Properties:
-      DestinationArn: !Ref LoggingSubscriptionEndpointArn
-      FilterPattern: ""
-      LogGroupName: !Ref UserInfoFunctionLogGroup
-
   UserInfoFunctionErrorMetricFilter:
     Type: AWS::Logs::MetricFilter
     Properties:
@@ -4533,14 +4402,6 @@ Resources:
           logRetentionInDays,
         ]
 
-  AuthCodeFunctionSubscriptionFilter:
-    Condition: IsNotDevEnvironment
-    Type: AWS::Logs::SubscriptionFilter
-    Properties:
-      DestinationArn: !Ref LoggingSubscriptionEndpointArn
-      FilterPattern: ""
-      LogGroupName: !Ref AuthCodeFunctionLogGroup
-
   AuthCodeFunctionErrorMetricFilter:
     Type: AWS::Logs::MetricFilter
     Properties:
@@ -4707,14 +4568,6 @@ Resources:
           logRetentionInDays,
         ]
 
-  UpdateClientConfigFunctionSubscriptionFilter:
-    Condition: IsNotDevOrProd
-    Type: AWS::Logs::SubscriptionFilter
-    Properties:
-      DestinationArn: !Ref LoggingSubscriptionEndpointArn
-      FilterPattern: ""
-      LogGroupName: !Ref UpdateClientConfigFunctionLogGroup
-
   UpdateClientConfigFunctionErrorMetricFilter:
     Type: AWS::Logs::MetricFilter
     Condition: IsNotProduction
@@ -4875,14 +4728,6 @@ Resources:
           !Ref Environment,
           logRetentionInDays,
         ]
-
-  ClientRegistrationFunctionSubscriptionFilter:
-    Condition: IsNotDevOrProd
-    Type: AWS::Logs::SubscriptionFilter
-    Properties:
-      DestinationArn: !Ref LoggingSubscriptionEndpointArn
-      FilterPattern: ""
-      LogGroupName: !Ref ClientRegistrationFunctionLogGroup
 
   ClientRegistrationFunctionErrorMetricFilter:
     Type: AWS::Logs::MetricFilter
@@ -5293,14 +5138,6 @@ Resources:
           logRetentionInDays,
         ]
 
-  SISCallbackFunctionSubscriptionFilter:
-    Condition: IsNotDevEnvironment
-    Type: AWS::Logs::SubscriptionFilter
-    Properties:
-      DestinationArn: !Ref LoggingSubscriptionEndpointArn
-      FilterPattern: ""
-      LogGroupName: !Ref SISCallbackFunctionLogGroup
-
   SISCallbackFunctionErrorMetricFilter:
     Type: AWS::Logs::MetricFilter
     Properties:
@@ -5609,14 +5446,6 @@ Resources:
           !Ref Environment,
           logRetentionInDays,
         ]
-
-  IpvCallbackFunctionSubscriptionFilter:
-    Condition: IsNotDevEnvironment
-    Type: AWS::Logs::SubscriptionFilter
-    Properties:
-      DestinationArn: !Ref LoggingSubscriptionEndpointArn
-      FilterPattern: ""
-      LogGroupName: !Ref IpvCallbackFunctionLogGroup
 
   IpvCallbackFunctionErrorMetricFilter:
     Type: AWS::Logs::MetricFilter
@@ -6048,14 +5877,6 @@ Resources:
           logRetentionInDays,
         ]
 
-  SpotResponseFunctionSubscriptionFilter:
-    Condition: IsNotDevEnvironment
-    Type: AWS::Logs::SubscriptionFilter
-    Properties:
-      DestinationArn: !Ref LoggingSubscriptionEndpointArn
-      FilterPattern: ""
-      LogGroupName: !Ref SpotResponseFunctionLogGroup
-
   SpotResponseFunctionErrorMetricFilter:
     Type: AWS::Logs::MetricFilter
     Properties:
@@ -6246,14 +6067,6 @@ Resources:
           !Ref Environment,
           logRetentionInDays,
         ]
-
-  StorageTokenJwkFunctionSubscriptionFilter:
-    Condition: IsNotDevEnvironment
-    Type: AWS::Logs::SubscriptionFilter
-    Properties:
-      DestinationArn: !Ref LoggingSubscriptionEndpointArn
-      FilterPattern: ""
-      LogGroupName: !Ref StorageTokenJwkFunctionLogGroup
 
   StorageTokenJwkFunctionErrorMetricFilter:
     Type: AWS::Logs::MetricFilter
