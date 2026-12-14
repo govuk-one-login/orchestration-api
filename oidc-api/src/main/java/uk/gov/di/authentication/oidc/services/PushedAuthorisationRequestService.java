@@ -6,9 +6,7 @@ import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.openid.connect.sdk.AuthenticationRequest;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import uk.gov.di.authentication.oidc.entity.ClientRateLimitConfig;
 import uk.gov.di.authentication.oidc.entity.ParContext;
-import uk.gov.di.authentication.oidc.entity.SlidingWindowAlgorithm;
 import uk.gov.di.authentication.oidc.exceptions.InvalidAuthorizeRequestException;
 import uk.gov.di.authentication.oidc.validators.RequestObjectAuthorizeValidator;
 import uk.gov.di.orchestration.result.Err;
@@ -19,6 +17,7 @@ import uk.gov.di.orchestration.shared.entity.ClientRegistry;
 import uk.gov.di.orchestration.shared.exceptions.ClientSignatureValidationException;
 import uk.gov.di.orchestration.shared.exceptions.JwksException;
 import uk.gov.di.orchestration.shared.exceptions.TokenAuthInvalidException;
+import uk.gov.di.orchestration.shared.helpers.IdGenerator;
 import uk.gov.di.orchestration.shared.helpers.NowHelper;
 import uk.gov.di.orchestration.shared.helpers.RequestBodyHelper;
 import uk.gov.di.orchestration.shared.services.ClientSignatureValidationService;
@@ -44,8 +43,6 @@ public class PushedAuthorisationRequestService {
     private final ClientSignatureValidationService clientSignatureValidationService;
     private final RequestObjectAuthorizeValidator requestObjectAuthorizeValidator;
     private final OidcAPI oidcAPI;
-    private final RateLimitService rateLimitService;
-    private final ParRequestStorageService parRequestStorageService;
 
     public PushedAuthorisationRequestService(
             ConfigurationService configurationService, Metrics metrics) {
@@ -64,9 +61,6 @@ public class PushedAuthorisationRequestService {
                         oidcAPI,
                         clientSignatureValidationService,
                         new NowHelper.NowClock(Clock.systemUTC()));
-        this.rateLimitService =
-                new RateLimitService(new SlidingWindowAlgorithm(configurationService), metrics);
-        this.parRequestStorageService = new ParRequestStorageService(configurationService);
     }
 
     public PushedAuthorisationRequestService(
@@ -74,16 +68,12 @@ public class PushedAuthorisationRequestService {
             ClientSignatureValidationService clientSignatureValidationService,
             PrivateKeyJwtClientAuthValidator privateKeyJwtClientAuthValidator,
             OidcAPI oidcApi,
-            RequestObjectAuthorizeValidator requestObjectAuthorizeValidator,
-            RateLimitService rateLimitService,
-            ParRequestStorageService parRequestStorageService) {
+            RequestObjectAuthorizeValidator requestObjectAuthorizeValidator) {
         this.dynamoClientService = dynamoClientService;
         this.clientSignatureValidationService = clientSignatureValidationService;
         this.privateKeyJwtClientAuthValidator = privateKeyJwtClientAuthValidator;
         this.oidcAPI = oidcApi;
         this.requestObjectAuthorizeValidator = requestObjectAuthorizeValidator;
-        this.rateLimitService = rateLimitService;
-        this.parRequestStorageService = parRequestStorageService;
     }
 
     public Result<ParContext, ErrorObject> parseRequestBody(ParContext context) {
@@ -209,32 +199,10 @@ public class PushedAuthorisationRequestService {
         }
     }
 
-    public Result<ParContext, ErrorObject> validateRateLimit(ParContext context) {
-        var rateLimitDecision =
-                rateLimitService.getClientRateLimitDecision(
-                        ClientRateLimitConfig.fromClientRegistry(context.clientRegistry()));
-
-        if (rateLimitDecision.hasExceededRateLimit()) {
-            switch (rateLimitDecision.getAction()) {
-                case RETURN_TO_RP -> {
-                    return new Err<>(
-                            errorObjectWithClientId(
-                                    OAuth2Error.TEMPORARILY_UNAVAILABLE_CODE,
-                                    OAuth2Error.TEMPORARILY_UNAVAILABLE.getDescription(),
-                                    context.clientRegistry().getClientID()));
-                }
-                case NONE -> {
-                    // No Action
-                }
-            }
-        }
-        return Result.ok(context);
-    }
-
     public Result<ParContext, ErrorObject> storeParRequest(ParContext context) {
         LOG.info("Storing PAR request");
-        var requestUri = parRequestStorageService.storeParRequest(context);
-        return requestUri.map(context::withRequestUri);
+        var requestUri = "urn:ietf:params:oauth:request_uri:" + IdGenerator.generate();
+        return Result.ok(context.withRequestUri(requestUri));
     }
 
     private ErrorObject errorObjectWithClientId(

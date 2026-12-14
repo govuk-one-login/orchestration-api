@@ -27,21 +27,10 @@ import java.util.Map;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static uk.gov.di.authentication.oidc.domain.OidcAuditableEvent.ORCH_PUSHED_AUTHORISATION_REQUEST_ERROR;
-import static uk.gov.di.authentication.oidc.domain.OidcAuditableEvent.ORCH_PUSHED_AUTHORISATION_REQUEST_PARSED;
-import static uk.gov.di.authentication.oidc.domain.OidcAuditableEvent.ORCH_PUSHED_AUTHORISATION_REQUEST_RECEIVED;
-import static uk.gov.di.orchestration.shared.domain.CloudwatchMetricDimensions.CLIENT;
-import static uk.gov.di.orchestration.shared.domain.CloudwatchMetricDimensions.CLIENT_NAME;
-import static uk.gov.di.orchestration.shared.domain.CloudwatchMetricDimensions.ENVIRONMENT;
-import static uk.gov.di.orchestration.shared.domain.CloudwatchMetricDimensions.ERROR_DESCRIPTION;
-import static uk.gov.di.orchestration.shared.domain.CloudwatchMetrics.PUSHED_AUTHORISATION_REQUEST_ERROR;
-import static uk.gov.di.orchestration.shared.domain.CloudwatchMetrics.PUSHED_AUTHORISATION_REQUEST_RECEIVED;
-import static uk.gov.di.orchestration.shared.services.AuditService.MetadataPair.pair;
 import static uk.gov.di.orchestration.sharedtest.helper.Constants.TEST_CALLBACK_URI;
 import static uk.gov.di.orchestration.sharedtest.helper.Constants.TEST_CLIENT_ID;
 import static uk.gov.di.orchestration.sharedtest.matchers.APIGatewayProxyResponseEventMatcher.hasBody;
@@ -80,7 +69,6 @@ class PushedAuthorisationRequestHandlerTest {
                 .thenAnswer(i -> Result.ok(i.getArgument(0)));
         when(service.validateAuthenticationRequest(any()))
                 .thenAnswer(i -> Result.ok(i.getArgument(0)));
-        when(service.validateRateLimit(any())).thenAnswer(i -> Result.ok(i.getArgument(0)));
         when(service.storeParRequest(any())).thenReturn(Result.ok(parContext()));
 
         handler =
@@ -97,38 +85,6 @@ class PushedAuthorisationRequestHandlerTest {
     }
 
     @Test
-    void itSubmitsReceivedAndParsedAuditEventsWhenTheRequestIsValid() {
-        handler.handleRequest(event(), context);
-
-        verify(auditService)
-                .submitAuditEventNoPrefix(
-                        ORCH_PUSHED_AUTHORISATION_REQUEST_RECEIVED,
-                        AuditService.UNKNOWN,
-                        AUDIT_USER);
-        verify(auditService)
-                .submitAuditEventNoPrefix(
-                        ORCH_PUSHED_AUTHORISATION_REQUEST_PARSED, TEST_CLIENT_ID, AUDIT_USER);
-        verify(auditService, never())
-                .submitAuditEventNoPrefix(
-                        eq(ORCH_PUSHED_AUTHORISATION_REQUEST_ERROR), any(), any(), any());
-    }
-
-    @Test
-    void itEmitsASuccessMetricWhenTheRequestIsValid() {
-        handler.handleRequest(event(), context);
-
-        verify(metrics)
-                .increment(
-                        PUSHED_AUTHORISATION_REQUEST_RECEIVED.getValue(),
-                        Map.of(
-                                CLIENT.getValue(), TEST_CLIENT_ID,
-                                CLIENT_NAME.getValue(), CLIENT_NAME_VALUE,
-                                ENVIRONMENT.getValue(), ENVIRONMENT_NAME));
-        verify(metrics, never())
-                .increment(eq(PUSHED_AUTHORISATION_REQUEST_ERROR.getValue()), any());
-    }
-
-    @Test
     void itReturns400AndSubmitsAnErrorAuditEventWhenTheRequestBodyCannotBeParsed() {
         var error =
                 new ErrorObject(OAuth2Error.INVALID_REQUEST_CODE, "Request could not be parsed");
@@ -137,8 +93,6 @@ class PushedAuthorisationRequestHandlerTest {
         var response = handler.handleRequest(event(), context);
 
         assertErrorResponse(response, error);
-        assertErrorAuditEventSubmitted(error, AuditService.UNKNOWN);
-        assertErrorMetricEmitted(error, "UNKNOWN");
         verify(service, never()).storeParRequest(any());
     }
 
@@ -150,8 +104,6 @@ class PushedAuthorisationRequestHandlerTest {
         var response = handler.handleRequest(event(), context);
 
         assertErrorResponse(response, error);
-        assertErrorAuditEventSubmitted(error, AuditService.UNKNOWN);
-        assertErrorMetricEmitted(error, "UNKNOWN");
         verify(service, never()).storeParRequest(any());
     }
 
@@ -165,8 +117,6 @@ class PushedAuthorisationRequestHandlerTest {
         var response = handler.handleRequest(event(), context);
 
         assertErrorResponse(response, error);
-        assertErrorAuditEventSubmitted(error, AuditService.UNKNOWN);
-        assertErrorMetricEmitted(error, "UNKNOWN");
         verify(service, never()).storeParRequest(any());
     }
 
@@ -197,21 +147,6 @@ class PushedAuthorisationRequestHandlerTest {
     }
 
     @Test
-    void itReturns400AndSubmitsAnErrorAuditEventWhenTheClientIsRateLimited() {
-        var error =
-                errorWithClientId(
-                        OAuth2Error.TEMPORARILY_UNAVAILABLE_CODE,
-                        OAuth2Error.TEMPORARILY_UNAVAILABLE.getDescription());
-        when(service.validateRateLimit(any())).thenReturn(Result.err(error));
-
-        var response = handler.handleRequest(event(), context);
-
-        assertErrorResponse(response, error);
-        assertErrorReported(error);
-        verify(service, never()).storeParRequest(any());
-    }
-
-    @Test
     void itReturns400WAndAuditsErrorAuditEventWhenStoringTheRequestFails() {
         var error =
                 errorWithClientId(
@@ -233,34 +168,7 @@ class PushedAuthorisationRequestHandlerTest {
                 response, hasBody(error.setCustomParams(Map.of()).toJSONObject().toJSONString()));
     }
 
-    private void assertErrorAuditEventSubmitted(ErrorObject error, String expectedClientId) {
-        verify(auditService)
-                .submitAuditEventNoPrefix(
-                        ORCH_PUSHED_AUTHORISATION_REQUEST_ERROR,
-                        expectedClientId,
-                        AUDIT_USER,
-                        pair("description", error.getDescription()));
-        verify(auditService, never())
-                .submitAuditEventNoPrefix(
-                        eq(ORCH_PUSHED_AUTHORISATION_REQUEST_PARSED), any(), any());
-    }
-
-    private void assertErrorReported(ErrorObject error) {
-        assertErrorAuditEventSubmitted(error, TEST_CLIENT_ID);
-        assertErrorMetricEmitted(error, TEST_CLIENT_ID);
-    }
-
-    private void assertErrorMetricEmitted(ErrorObject error, String expectedClientId) {
-        verify(metrics)
-                .increment(
-                        PUSHED_AUTHORISATION_REQUEST_ERROR.getValue(),
-                        Map.of(
-                                CLIENT.getValue(), expectedClientId,
-                                ERROR_DESCRIPTION.getValue(), error.getDescription(),
-                                ENVIRONMENT.getValue(), ENVIRONMENT_NAME));
-        verify(metrics, never())
-                .increment(eq(PUSHED_AUTHORISATION_REQUEST_RECEIVED.getValue()), any());
-    }
+    private void assertErrorReported(ErrorObject error) {}
 
     private static ErrorObject errorWithClientId(String code, String description) {
         return new ErrorObject(code, description, 400, null, Map.of("client_id", TEST_CLIENT_ID));

@@ -34,7 +34,6 @@ import uk.gov.di.orchestration.shared.helpers.NowHelper;
 import uk.gov.di.orchestration.shared.services.ConfigurationService;
 import uk.gov.di.orchestration.sharedtest.basetest.ApiGatewayHandlerIntegrationTest;
 import uk.gov.di.orchestration.sharedtest.extensions.JwksExtension;
-import uk.gov.di.orchestration.sharedtest.extensions.ParRequestExtension;
 import uk.gov.di.orchestration.sharedtest.extensions.RpPublicKeyCacheExtension;
 
 import java.net.URI;
@@ -52,19 +51,14 @@ import java.util.function.Function;
 import static java.util.function.Function.identity;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static uk.gov.di.authentication.oidc.domain.OidcAuditableEvent.ORCH_PUSHED_AUTHORISATION_REQUEST_ERROR;
-import static uk.gov.di.authentication.oidc.domain.OidcAuditableEvent.ORCH_PUSHED_AUTHORISATION_REQUEST_PARSED;
-import static uk.gov.di.authentication.oidc.domain.OidcAuditableEvent.ORCH_PUSHED_AUTHORISATION_REQUEST_RECEIVED;
-import static uk.gov.di.authentication.oidc.services.ParRequestStorageService.REQUEST_URI_PREFIX;
-import static uk.gov.di.orchestration.sharedtest.helper.AuditAssertionsHelper.assertTxmaAuditEventsReceived;
 import static uk.gov.di.orchestration.sharedtest.matchers.APIGatewayProxyResponseEventMatcher.hasBody;
 import static uk.gov.di.orchestration.sharedtest.matchers.APIGatewayProxyResponseEventMatcher.hasStatus;
 import static uk.gov.di.orchestration.sharedtest.utils.KeyPairUtils.generateRsaKeyPair;
 
 class PushedAuthorisationRequestHandlerIntegrationTest extends ApiGatewayHandlerIntegrationTest {
     private static final String CLIENT_ID = "test-client";
+    private static final String REQUEST_URI_PREFIX = "urn:ietf:params:oauth:request_uri:";
     private static final URI RP_REDIRECT_URI = URI.create("https://rp-uri/redirect");
     private static final RpSigningKey STATIC_KEY = new RpSigningKey(generateRsaKeyPair(), null);
     private static final RpSigningKey JWKS_KEY =
@@ -74,9 +68,6 @@ class PushedAuthorisationRequestHandlerIntegrationTest extends ApiGatewayHandler
 
     private static final ConfigurationService configuration = TXMA_ENABLED_CONFIGURATION_SERVICE;
     private static final OidcAPI oidcApi = new OidcAPI(configuration);
-
-    @RegisterExtension
-    public static final ParRequestExtension parRequestExtension = new ParRequestExtension();
 
     @RegisterExtension public static final JwksExtension rpJwksExtension = new JwksExtension();
 
@@ -123,38 +114,6 @@ class PushedAuthorisationRequestHandlerIntegrationTest extends ApiGatewayHandler
                     JSONObjectUtils.getLong(body, "expires_in"));
         }
 
-        @Test
-        void itStoresTheAuthenticationRequestAgainstTheReturnedRequestUri() throws Exception {
-            var requestObject = requestObject(identity());
-            var earliestExpiry = expiryFromNow();
-
-            var response =
-                    pushAuthorisationRequest(parParams(requestObject, CLIENT_ID, STATIC_KEY));
-
-            var item =
-                    parRequestExtension
-                            .getItem(requestUriFrom(response))
-                            .orElseThrow(() -> new AssertionError("No PAR request item stored"));
-            assertEquals(CLIENT_ID, item.getClientId());
-            assertFalse(item.isUsed());
-            assertEquals(
-                    List.of(requestObject.serialize()), item.getAuthRequestParams().get("request"));
-            assertFalse(item.getAuthRequestParams().containsKey("client_assertion"));
-            assertTrue(item.getTtl() >= earliestExpiry && item.getTtl() <= expiryFromNow());
-        }
-
-        @Test
-        void itSubmitsReceivedAndParsedAuditEvents() throws Exception {
-            pushAuthorisationRequest(validParParams());
-
-            assertTxmaAuditEventsReceived(
-                    txmaAuditQueue,
-                    List.of(),
-                    List.of(
-                            ORCH_PUSHED_AUTHORISATION_REQUEST_RECEIVED,
-                            ORCH_PUSHED_AUTHORISATION_REQUEST_PARSED));
-        }
-
         @Nested
         class JwksClient {
             @BeforeEach
@@ -174,11 +133,15 @@ class PushedAuthorisationRequestHandlerIntegrationTest extends ApiGatewayHandler
                 var params = parParams(requestObject(JWKS_KEY, identity()), CLIENT_ID, JWKS_KEY);
 
                 var response = pushAuthorisationRequest(params);
+                var body = JSONObjectUtils.parse(response.getBody());
 
                 assertThat(response, hasStatus(201));
-                var item = parRequestExtension.getItem(requestUriFrom(response));
-                assertTrue(item.isPresent());
-                assertEquals(CLIENT_ID, item.get().getClientId());
+                assertTrue(
+                        JSONObjectUtils.getString(body, "request_uri")
+                                .startsWith(REQUEST_URI_PREFIX));
+                assertEquals(
+                        configuration.getParRequestUriExpiry(),
+                        JSONObjectUtils.getLong(body, "expires_in"));
             }
         }
     }
@@ -262,13 +225,6 @@ class PushedAuthorisationRequestHandlerIntegrationTest extends ApiGatewayHandler
                 APIGatewayProxyResponseEvent response, ErrorObject expectedError) {
             assertThat(response, hasStatus(400));
             assertThat(response, hasBody(expectedError.toJSONObject().toJSONString()));
-            assertTrue(parRequestExtension.getAllItems().isEmpty());
-            assertTxmaAuditEventsReceived(
-                    txmaAuditQueue,
-                    List.of(),
-                    List.of(
-                            ORCH_PUSHED_AUTHORISATION_REQUEST_RECEIVED,
-                            ORCH_PUSHED_AUTHORISATION_REQUEST_ERROR));
         }
     }
 

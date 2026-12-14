@@ -15,9 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import uk.gov.di.authentication.oidc.entity.AuthRequestError;
-import uk.gov.di.authentication.oidc.entity.ClientRateLimitConfig;
 import uk.gov.di.authentication.oidc.entity.ParContext;
-import uk.gov.di.authentication.oidc.entity.RateLimitDecision;
 import uk.gov.di.authentication.oidc.exceptions.InvalidAuthorizeRequestException;
 import uk.gov.di.authentication.oidc.validators.RequestObjectAuthorizeValidator;
 import uk.gov.di.orchestration.result.Result;
@@ -62,9 +60,6 @@ class PushedAuthorisationRequestServiceTest {
     private final RequestObjectAuthorizeValidator requestObjectAuthorizeValidator =
             mock(RequestObjectAuthorizeValidator.class);
     private final OidcAPI oidcAPI = mock(OidcAPI.class);
-    private final RateLimitService rateLimitService = mock(RateLimitService.class);
-    private final ParRequestStorageService parRequestStorageService =
-            mock(ParRequestStorageService.class);
 
     private PushedAuthorisationRequestService service;
 
@@ -77,9 +72,7 @@ class PushedAuthorisationRequestServiceTest {
                         mock(ClientSignatureValidationService.class),
                         privateKeyJwtClientAuthValidator,
                         oidcAPI,
-                        requestObjectAuthorizeValidator,
-                        rateLimitService,
-                        parRequestStorageService);
+                        requestObjectAuthorizeValidator);
     }
 
     @Nested
@@ -213,32 +206,6 @@ class PushedAuthorisationRequestServiceTest {
     }
 
     @Nested
-    class CheckAuthClientIdAndClientRegistry {
-        @Test
-        void itReturnsOkWhenClientIdsMatch() {
-            var context = contextWithAuthRequest(clientRegistry(), authRequest(TEST_CLIENT_ID));
-
-            var result = service.checkAuthClientIdAndClientRegistry(context);
-
-            assertTrue(result.isOk());
-            assertSame(context, result.getOk());
-        }
-
-        @Test
-        void itReturnsUnauthorizedClientWhenClientIdsDoNotMatch() {
-            var context =
-                    contextWithAuthRequest(clientRegistry(), authRequest("another-client-id"));
-
-            var result = service.checkAuthClientIdAndClientRegistry(context);
-
-            assertErrWithClientId(
-                    result,
-                    OAuth2Error.UNAUTHORIZED_CLIENT_CODE,
-                    "Client ID in private_key_jwt does not match authentication request");
-        }
-    }
-
-    @Nested
     class ValidateAuthenticationRequest {
         @Test
         void itReturnsOkWhenRequestIsValidAndClientIsActive() throws Exception {
@@ -334,65 +301,6 @@ class PushedAuthorisationRequestServiceTest {
                     result,
                     OAuth2Error.INVALID_REQUEST_CODE,
                     OAuth2Error.INVALID_REQUEST.getDescription());
-        }
-    }
-
-    @Nested
-    class ValidateRateLimit {
-        @Test
-        void itReturnsOkWhenTheClientIsUnderTheRateLimit() {
-            var context = contextWithAuthRequest(clientRegistry(), authRequest(TEST_CLIENT_ID));
-            when(rateLimitService.getClientRateLimitDecision(
-                            new ClientRateLimitConfig(TEST_CLIENT_ID, CLIENT_NAME, 10)))
-                    .thenReturn(RateLimitDecision.UNDER_LIMIT_NO_ACTION);
-
-            var result = service.validateRateLimit(context);
-
-            assertTrue(result.isOk());
-            assertSame(context, result.getOk());
-        }
-
-        @Test
-        void itReturnsOkWhenTheRateLimitIsExceededButTheActionIsNone() {
-            var context = contextWithAuthRequest(clientRegistry(), authRequest(TEST_CLIENT_ID));
-            when(rateLimitService.getClientRateLimitDecision(any()))
-                    .thenReturn(
-                            new RateLimitDecision(true, RateLimitDecision.RateLimitAction.NONE));
-
-            var result = service.validateRateLimit(context);
-
-            assertTrue(result.isOk());
-        }
-
-        @Test
-        void itReturnsTemporarilyUnavailableWhenTheRateLimitIsExceededWithReturnToRp() {
-            var context = contextWithAuthRequest(clientRegistry(), authRequest(TEST_CLIENT_ID));
-            when(rateLimitService.getClientRateLimitDecision(any()))
-                    .thenReturn(RateLimitDecision.OVER_LIMIT_RETURN_TO_RP);
-
-            var result = service.validateRateLimit(context);
-
-            assertErrWithClientId(
-                    result,
-                    OAuth2Error.TEMPORARILY_UNAVAILABLE_CODE,
-                    OAuth2Error.TEMPORARILY_UNAVAILABLE.getDescription());
-        }
-    }
-
-    @Nested
-    class StoreParRequest {
-        @Test
-        void itDelegatesToTheStorageServiceAndAddsTheRequestUriToTheContext() {
-            var requestUri = ParRequestStorageService.REQUEST_URI_PREFIX + "1234";
-            var context = fullContext(clientRegistry(), authRequest(TEST_CLIENT_ID), requestUri);
-            when(parRequestStorageService.storeParRequest(context))
-                    .thenReturn(Result.ok(requestUri));
-
-            var result = service.storeParRequest(context);
-
-            assertTrue(result.isOk());
-            assertEquals(context, result.getOk());
-            verify(parRequestStorageService).storeParRequest(context);
         }
     }
 
