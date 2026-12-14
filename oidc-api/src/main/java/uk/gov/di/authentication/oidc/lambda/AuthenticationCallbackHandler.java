@@ -342,7 +342,7 @@ public class AuthenticationCallbackHandler
                                 client,
                                 false,
                                 orchClientSession.getVtrList().get(0),
-                                Optional.of(sessionId),
+                                Optional.empty(),
                                 orchSession);
                 return generateApiGatewayProxyResponse(
                         302,
