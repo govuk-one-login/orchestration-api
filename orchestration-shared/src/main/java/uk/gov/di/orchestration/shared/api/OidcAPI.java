@@ -44,6 +44,10 @@ public class OidcAPI {
         return buildURI(oidcFrontendBaseUrl, "authorize");
     }
 
+    public URI parUri() {
+        return buildURI(oidcFrontendBaseUrl, "par");
+    }
+
     public URI registrationURI() {
         return buildURI(oidcApiBaseUrl, "connect/register");
     }
