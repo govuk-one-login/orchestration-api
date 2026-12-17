@@ -509,4 +509,8 @@ public class ConfigurationService implements BaseLambdaConfiguration, AuditPubli
     public boolean useSnapstartSdkPriming() {
         return getFlagOrFalse("USE_SNAPSTART_SDK_PRIMING");
     }
+
+    public boolean saveClaimsBeforeSPOTRequest() {
+        return getFlagOrFalse("SAVE_CLAIMS_BEFORE_SPOT_REQUEST");
+    }
 }

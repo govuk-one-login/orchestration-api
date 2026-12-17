@@ -471,24 +471,41 @@ public class SISCallbackHandler
                         context.getAwsRequestId(),
                         identityContext.clientRegistry().getClientID(),
                         identityContext.orchClientSessionItem().getClientSessionId());
-        identitySPOTService.queueSPOTRequest(
-                logIds,
-                getSectorIdentifierForClient(
-                        identityContext.clientRegistry(),
-                        configurationService.getInternalSectorURI()),
-                identityContext.authUserInfo(),
-                new Subject(identityContext.orchClientSessionItem().getRpPairwiseId()),
-                userIdentityUserInfo,
-                identityContext.clientRegistry().getClientID(),
-                auditContext);
-
         var spotQueuedAt = NowHelper.now().toInstant().toEpochMilli();
 
-        identityCallbackHelper.saveIdentityClaimsToDynamo(
-                identityContext.orchClientSessionItem().getClientSessionId(),
-                new Subject(identityContext.orchClientSessionItem().getRpPairwiseId()),
-                userIdentityUserInfo,
-                spotQueuedAt);
+        if (configurationService.saveClaimsBeforeSPOTRequest()) {
+            identityCallbackHelper.saveIdentityClaimsToDynamo(
+                    identityContext.orchClientSessionItem().getClientSessionId(),
+                    new Subject(identityContext.orchClientSessionItem().getRpPairwiseId()),
+                    userIdentityUserInfo,
+                    spotQueuedAt);
+            identitySPOTService.queueSPOTRequest(
+                    logIds,
+                    getSectorIdentifierForClient(
+                            identityContext.clientRegistry(),
+                            configurationService.getInternalSectorURI()),
+                    identityContext.authUserInfo(),
+                    new Subject(identityContext.orchClientSessionItem().getRpPairwiseId()),
+                    userIdentityUserInfo,
+                    identityContext.clientRegistry().getClientID(),
+                    auditContext);
+        } else {
+            identitySPOTService.queueSPOTRequest(
+                    logIds,
+                    getSectorIdentifierForClient(
+                            identityContext.clientRegistry(),
+                            configurationService.getInternalSectorURI()),
+                    identityContext.authUserInfo(),
+                    new Subject(identityContext.orchClientSessionItem().getRpPairwiseId()),
+                    userIdentityUserInfo,
+                    identityContext.clientRegistry().getClientID(),
+                    auditContext);
+            identityCallbackHelper.saveIdentityClaimsToDynamo(
+                    identityContext.orchClientSessionItem().getClientSessionId(),
+                    new Subject(identityContext.orchClientSessionItem().getRpPairwiseId()),
+                    userIdentityUserInfo,
+                    spotQueuedAt);
+        }
     }
 
     private APIGatewayProxyResponseEvent waitForSPOT(
