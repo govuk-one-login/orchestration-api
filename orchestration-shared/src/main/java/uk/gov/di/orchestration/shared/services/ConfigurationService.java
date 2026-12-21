@@ -243,6 +243,10 @@ public class ConfigurationService implements BaseLambdaConfiguration, AuditPubli
         return System.getenv().getOrDefault("ORCH_CLIENT_ID", "UNKNOWN");
     }
 
+    public long getParRequestUriExpiry() {
+        return Long.parseLong(System.getenv().getOrDefault("PAR_REQUEST_URI_EXPIRY", "60"));
+    }
+
     public boolean getHeadersCaseInsensitive() {
         return false;
     }

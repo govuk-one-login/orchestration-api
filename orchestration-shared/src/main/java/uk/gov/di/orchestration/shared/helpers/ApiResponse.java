@@ -34,4 +34,13 @@ public class ApiResponse {
                     400, OAuth2Error.INVALID_REQUEST.toJSONObject().toJSONString());
         }
     }
+
+    public static <T> APIGatewayProxyResponseEvent created(T supplier) {
+        try {
+            return generateApiGatewayProxyResponse(201, supplier);
+        } catch (Exception e) {
+            return generateApiGatewayProxyResponse(
+                    400, OAuth2Error.INVALID_REQUEST.toJSONObject().toJSONString());
+        }
+    }
 }
