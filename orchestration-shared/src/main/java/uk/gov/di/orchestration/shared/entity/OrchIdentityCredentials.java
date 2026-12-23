@@ -9,6 +9,15 @@ import java.util.Map;
 @DynamoDbBean
 public class OrchIdentityCredentials {
 
+    public static final String ATTRIBUTE_CLIENT_SESSION_ID = "ClientSessionId";
+    public static final String ATTRIBUTE_SUBJECT_ID = "SubjectID";
+    public static final String ATTRIBUTE_CORE_IDENTITY_JWT = "CoreIdentityJWT";
+    public static final String ATTRIBUTE_TTL = "ttl";
+    public static final String ATTRIBUTE_ADDITIONAL_CLAIMS = "AdditionalClaims";
+    public static final String ATTRIBUTE_IPV_VOT = "IpvVot";
+    public static final String ATTRIBUTE_IPV_CORE_IDENTITY = "IpvCoreIdentity";
+    public static final String ATTRIBUTE_SPOT_QUEUED_AT_MS = "SpotQueuedAtMs";
+
     private String clientSessionId;
     private String subjectID;
     private String coreIdentityJWT;
@@ -21,7 +30,7 @@ public class OrchIdentityCredentials {
     public OrchIdentityCredentials() {}
 
     @DynamoDbPartitionKey
-    @DynamoDbAttribute("ClientSessionId")
+    @DynamoDbAttribute(ATTRIBUTE_CLIENT_SESSION_ID)
     public String getClientSessionId() {
         return clientSessionId;
     }
@@ -35,7 +44,7 @@ public class OrchIdentityCredentials {
         return this;
     }
 
-    @DynamoDbAttribute("SubjectID")
+    @DynamoDbAttribute(ATTRIBUTE_SUBJECT_ID)
     public String getSubjectID() {
         return subjectID;
     }
@@ -49,7 +58,7 @@ public class OrchIdentityCredentials {
         return this;
     }
 
-    @DynamoDbAttribute("CoreIdentityJWT")
+    @DynamoDbAttribute(ATTRIBUTE_CORE_IDENTITY_JWT)
     public String getCoreIdentityJWT() {
         return coreIdentityJWT;
     }
@@ -63,7 +72,7 @@ public class OrchIdentityCredentials {
         return this;
     }
 
-    @DynamoDbAttribute("ttl")
+    @DynamoDbAttribute(ATTRIBUTE_TTL)
     public long getTimeToExist() {
         return timeToExist;
     }
@@ -77,7 +86,7 @@ public class OrchIdentityCredentials {
         return this;
     }
 
-    @DynamoDbAttribute("AdditionalClaims")
+    @DynamoDbAttribute(ATTRIBUTE_ADDITIONAL_CLAIMS)
     public Map<String, String> getAdditionalClaims() {
         return additionalClaims;
     }
@@ -91,7 +100,7 @@ public class OrchIdentityCredentials {
         return this;
     }
 
-    @DynamoDbAttribute("IpvVot")
+    @DynamoDbAttribute(ATTRIBUTE_IPV_VOT)
     public String getIpvVot() {
         return ipvVot;
     }
@@ -105,7 +114,7 @@ public class OrchIdentityCredentials {
         return this;
     }
 
-    @DynamoDbAttribute("IpvCoreIdentity")
+    @DynamoDbAttribute(ATTRIBUTE_IPV_CORE_IDENTITY)
     public String getIpvCoreIdentity() {
         return ipvCoreIdentity;
     }
@@ -119,7 +128,7 @@ public class OrchIdentityCredentials {
         return this;
     }
 
-    @DynamoDbAttribute("SpotQueuedAtMs")
+    @DynamoDbAttribute(ATTRIBUTE_SPOT_QUEUED_AT_MS)
     public Long getSpotQueuedAtMs() {
         return spotQueuedAtMs;
     }
