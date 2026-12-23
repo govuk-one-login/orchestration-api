@@ -426,20 +426,34 @@ public class IPVCallbackHandler
                             context.getAwsRequestId(),
                             clientId,
                             clientSessionId);
-            ipvCallbackHelper.queueSPOTRequest(
-                    logIds,
-                    getSectorIdentifierForClient(
-                            clientRegistry, configurationService.getInternalSectorURI()),
-                    authUserInfo,
-                    rpPairwiseSubject,
-                    userIdentityUserInfo,
-                    clientId);
 
             var spotQueuedAt = NowHelper.now().toInstant().toEpochMilli();
 
+            if (configurationService.saveClaimsBeforeSPOTRequest()) {
+                ipvCallbackHelper.saveIdentityClaimsToDynamo(
+                        clientSessionId, rpPairwiseSubject, userIdentityUserInfo, spotQueuedAt);
+                ipvCallbackHelper.queueSPOTRequest(
+                        logIds,
+                        getSectorIdentifierForClient(
+                                clientRegistry, configurationService.getInternalSectorURI()),
+                        authUserInfo,
+                        rpPairwiseSubject,
+                        userIdentityUserInfo,
+                        clientId);
+            } else {
+                ipvCallbackHelper.queueSPOTRequest(
+                        logIds,
+                        getSectorIdentifierForClient(
+                                clientRegistry, configurationService.getInternalSectorURI()),
+                        authUserInfo,
+                        rpPairwiseSubject,
+                        userIdentityUserInfo,
+                        clientId);
+                ipvCallbackHelper.saveIdentityClaimsToDynamo(
+                        clientSessionId, rpPairwiseSubject, userIdentityUserInfo, spotQueuedAt);
+            }
+
             auditService.submitAuditEvent(IPVAuditableEvent.IPV_SPOT_REQUESTED, clientId, user);
-            ipvCallbackHelper.saveIdentityClaimsToDynamo(
-                    clientSessionId, rpPairwiseSubject, userIdentityUserInfo, spotQueuedAt);
 
             URI redirectURI = null;
             if (configurationService.isSyncWaitForSpotEnabled()) {

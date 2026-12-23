@@ -98,6 +98,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -251,6 +252,7 @@ class IPVCallbackHandlerTest {
         when(configService.isIdentityEnabled()).thenReturn(true);
         when(configService.isAccountInterventionServiceActionEnabled()).thenReturn(true);
         when(configService.isSyncWaitForSpotEnabled()).thenReturn(false);
+        when(configService.saveClaimsBeforeSPOTRequest()).thenReturn(false);
         when(accountInterventionService.getAccountIntervention(anyString(), any()))
                 .thenReturn(NO_INTERVENTION);
         when(ipvCallbackHelper.generateAuthenticationErrorResponse(
@@ -1393,7 +1395,8 @@ class IPVCallbackHandlerTest {
                                 new UserInfo(new JSONObject(claims)), clientRegistry));
 
         assertDoesRedirectToFrontendPage(response, FRONT_END_IPV_CALLBACK_URI);
-        verify(ipvCallbackHelper)
+        var ordered = inOrder(ipvCallbackHelper);
+        ordered.verify(ipvCallbackHelper)
                 .queueSPOTRequest(
                         any(),
                         anyString(),
@@ -1401,12 +1404,63 @@ class IPVCallbackHandlerTest {
                         eq(new Subject(TEST_RP_PAIRWISE_ID)),
                         any(UserInfo.class),
                         eq(CLIENT_ID.getValue()));
-        verify(ipvCallbackHelper)
+        ordered.verify(ipvCallbackHelper)
                 .saveIdentityClaimsToDynamo(
                         any(String.class),
                         any(Subject.class),
                         any(UserInfo.class),
                         any(Long.class));
+
+        verifyAuditEvent(IPVAuditableEvent.IPV_AUTHORISATION_RESPONSE_RECEIVED);
+        verifyAuditEvent(IPVAuditableEvent.IPV_SUCCESSFUL_TOKEN_RESPONSE_RECEIVED);
+        verifyAuditEvent(IPVAuditableEvent.IPV_SUCCESSFUL_IDENTITY_RESPONSE_RECEIVED);
+        verifyAuditEvent(IPVAuditableEvent.IPV_SPOT_REQUESTED);
+        verifyNoMoreInteractions(auditService);
+    }
+
+    @Test
+    void shouldInvokeSPOTAfterSavingIdentityClaimsIfFeatureFlagEnabled()
+            throws Json.JsonException, UnsuccessfulCredentialResponseException, ParseException {
+        when(configService.saveClaimsBeforeSPOTRequest()).thenReturn(true);
+        usingValidSession();
+        usingValidClientSession();
+        usingValidAuthUserInfo();
+
+        var claims =
+                new HashMap<String, Object>(
+                        Map.of(
+                                "sub",
+                                "sub-val",
+                                "vot",
+                                "P2",
+                                "vtm",
+                                OIDC_BASE_URL + "/trustmark",
+                                IdentityClaims.CORE_IDENTITY.getValue(),
+                                CORE_IDENTITY_CLAIM,
+                                IdentityClaims.CREDENTIAL_JWT.getValue(),
+                                CREDENTIAL_JWT_CLAIM));
+
+        var response =
+                makeHandlerRequest(
+                        getApiGatewayProxyRequestEvent(
+                                new UserInfo(new JSONObject(claims)), clientRegistry));
+
+        assertDoesRedirectToFrontendPage(response, FRONT_END_IPV_CALLBACK_URI);
+        var ordered = inOrder(ipvCallbackHelper);
+        ordered.verify(ipvCallbackHelper)
+                .saveIdentityClaimsToDynamo(
+                        any(String.class),
+                        any(Subject.class),
+                        any(UserInfo.class),
+                        any(Long.class));
+        ordered.verify(ipvCallbackHelper)
+                .queueSPOTRequest(
+                        any(),
+                        anyString(),
+                        eq(authUserInfo),
+                        eq(new Subject(TEST_RP_PAIRWISE_ID)),
+                        any(UserInfo.class),
+                        eq(CLIENT_ID.getValue()));
 
         verifyAuditEvent(IPVAuditableEvent.IPV_AUTHORISATION_RESPONSE_RECEIVED);
         verifyAuditEvent(IPVAuditableEvent.IPV_SUCCESSFUL_TOKEN_RESPONSE_RECEIVED);

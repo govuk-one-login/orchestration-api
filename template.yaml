@@ -125,6 +125,8 @@ Conditions:
         !Equals [staging, !Ref Environment],
       ],
     ]
+  SaveClaimsBeforeSPOTRequest:
+    !Or [!Equals [dev, !Ref Environment], !Equals [build, !Ref Environment]]
 
 Mappings:
   EnvironmentConfiguration:
@@ -5091,6 +5093,10 @@ Resources:
                   !Ref Environment,
                   serviceDomain,
                 ]
+          SAVE_CLAIMS_BEFORE_SPOT_REQUEST: !If
+            - SaveClaimsBeforeSPOTRequest
+            - true
+            - false
       Policies:
         - !Ref OrchIdentityCredentialsTableReadAndWriteAccessPolicy
         - !Ref ClientRegistryTableReadAccessPolicy

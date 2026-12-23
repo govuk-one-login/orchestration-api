@@ -29,6 +29,9 @@ import net.minidev.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.InOrder;
 import uk.gov.di.authentication.ipv.services.InitiateIPVAuthorisationService;
 import uk.gov.di.orchestration.audit.AuditContext;
 import uk.gov.di.orchestration.audit.TxmaAuditUser;
@@ -74,6 +77,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -223,6 +227,7 @@ public class SISCallbackHandlerTest {
                                 null));
         when(configurationService.isIdentityEnabled()).thenReturn(true);
         when(configurationService.getSISErrorUrl()).thenReturn(SIS_ERROR_URL);
+        when(configurationService.saveClaimsBeforeSPOTRequest()).thenReturn(false);
         handler =
                 new SISCallbackHandler(
                         configurationService,
@@ -692,9 +697,12 @@ public class SISCallbackHandlerTest {
             verifyNoMoreInteractions(metrics);
         }
 
-        @Test
-        void shouldRedirectBackToRPIfNoAisInterventionOccursAfterWaitForSpotReturnsSuccess()
-                throws Exception {
+        @ParameterizedTest
+        @ValueSource(booleans = {true, false})
+        void shouldRedirectBackToRPIfNoAisInterventionOccursAfterWaitForSpotReturnsSuccess(
+                boolean saveIdentityClaimsBeforeSPOTRequest) throws Exception {
+            when(configurationService.saveClaimsBeforeSPOTRequest())
+                    .thenReturn(saveIdentityClaimsBeforeSPOTRequest);
             mockSuccessfulSpotResponse();
             mockSuccessfulAuthResponse(authRequestWithNoClaims);
 
@@ -702,7 +710,14 @@ public class SISCallbackHandlerTest {
             usingValidIdentityContext(request);
             var response = handler.handleRequest(request, context);
 
-            verifySpotRequestQueued();
+            var ordered = inOrder(identitySpotService, identityCallbackHelper);
+            if (saveIdentityClaimsBeforeSPOTRequest) {
+                verifyIdentityClaimsSaved(ordered);
+                verifySpotRequestQueued(ordered);
+            } else {
+                verifySpotRequestQueued(ordered);
+                verifyIdentityClaimsSaved(ordered);
+            }
             verifyAisInterventionCheck();
             assertDoesRedirectToPage(
                     response,
@@ -736,6 +751,27 @@ public class SISCallbackHandlerTest {
                             any(UserInfo.class),
                             eq(CLIENT_ID.getValue()),
                             any(AuditContext.class));
+        }
+
+        private void verifySpotRequestQueued(InOrder inOrder) {
+            inOrder.verify(identitySpotService)
+                    .queueSPOTRequest(
+                            any(LogIds.class),
+                            anyString(),
+                            eq(AUTH_USER_INFO),
+                            eq(new Subject(orchClientSession.getRpPairwiseId())),
+                            any(UserInfo.class),
+                            eq(CLIENT_ID.getValue()),
+                            any(AuditContext.class));
+        }
+
+        private void verifyIdentityClaimsSaved(InOrder inOrder) {
+            inOrder.verify(identityCallbackHelper)
+                    .saveIdentityClaimsToDynamo(
+                            eq(CLIENT_SESSION_ID),
+                            eq(new Subject(RP_PAIRWISE_SUBJECT)),
+                            any(UserInfo.class),
+                            any(Long.class));
         }
     }
 
